@@ -1,189 +1,102 @@
 package schach.pieces;
 
 import schach.game.Board;
+import schach.game.Move;
 import schach.game.Square;
 
 /**
- * The pawn subclass which contains information about the pawn's behaviour.
- *
- *
  * @author Gruppe 18
  * @author joell
- *
  */
-public class Pawn extends Piece
-{
+public class Pawn extends Piece {
+    private static final int WHITE_FORWARD = 1;
+    private static final int BLACK_FORWARD = -1;
 
-    /**
-     * Constructor for Pawn.
-     *
-     * @param square the square position
-     * @param color color of the piece
-     */
-    public Pawn( Square square, boolean color )
-    {
-        super( square, color );
+    public Pawn(Square square, boolean color) {
+        super(square, color);
     }
 
-    /**
-     * Checks if move is valid.
-     *
-     * @return true if move is valid
-     */
     @Override
-    public boolean validMove()
-    {
-        return !isColor() && isValidWhite() || isColor() && isValidBlack();
+    public boolean validMove() {
+        return isColor() ? isValidBlack() : isValidWhite();
     }
 
-    /**
-     * Checks if move is valid for white piece.
-     *
-     * @return true if move is valid
-     */
-    public boolean isValidWhite()
-    {
-        if ( move.getEndPoint().getY() == 7 )
-            move.setType(2);
-
-        return hasNotMovedWhite() || moveForwardWhite() || moveDiagonalWhite() || enPassanteWhite();
+    public boolean isValidWhite() {
+        return isValidInDirection(WHITE_FORWARD);
     }
 
-    /**
-     * Checks if white piece has not moved yet.
-     *
-     * @return true if piece hasn't moved yet
-     */
-    public boolean hasNotMovedWhite()
-    {
-        if ( !hasMoved()
-                && move.getStartPoint().getX() == move.getEndPoint().getX()
-                && ( move.getEndPoint().getY() - move.getStartPoint().getY() == 2
-                && move.getStartPoint().getY() == 1
-                && squares[move.getStartPoint().getX()][move.getStartPoint().getY()+1].isEmpty()
-                || move.getEndPoint().getY() - move.getStartPoint().getY() == 1 )
-                && move.getEndPoint().isEmpty() )
-        {
-            if ( move.getEndPoint().getY() - move.getStartPoint().getY() == 2 )
-                move.setType( 5 );
-            return true;
-        }
-        return false;
+    public boolean hasNotMovedWhite() {
+        return !hasMoved() && (canAdvanceOneSquare(WHITE_FORWARD) || canAdvanceTwoSquares(WHITE_FORWARD));
     }
 
-    /**
-     * Checks if forward move for white piece is valid.
-     *
-     * @return true if move is valid
-     */
-    public boolean moveForwardWhite()
-    {
-        return hasMoved()
-                && move.getStartPoint().getX() == move.getEndPoint().getX()
-                && (move.getEndPoint().getY() - move.getStartPoint().getY()) == 1
-                && move.getEndPoint().isEmpty();
+    public boolean moveForwardWhite() {
+        return hasMoved() && canAdvanceOneSquare(WHITE_FORWARD);
     }
 
-    /**
-     * Checks if vertical move for white piece is valid.
-     *
-     * @return true if move is valid
-     */
-    public boolean moveDiagonalWhite()
-    {
-        return Math.abs( move.getStartPoint().getX() - move.getEndPoint().getX() ) == 1
-                && move.getEndPoint().getY() - move.getStartPoint().getY() == 1
-                && !move.getEndPoint().isEmpty()
-                && move.getStartPoint().getPiece().isColor() != move.getEndPoint().getPiece().isColor();
+    public boolean moveDiagonalWhite() {
+        return canCaptureDiagonally(WHITE_FORWARD);
     }
 
-    /**
-     * Checks if en Passante move for white piece is valid.
-     *
-     * @return true if move is valid
-     */
-    public boolean enPassanteWhite()
-    {
-        return canCaptureEnPassant(1);
+    public boolean enPassanteWhite() {
+        return canCaptureEnPassant(WHITE_FORWARD);
     }
 
-    /**
-     * Checks if move is valid for black piece.
-     *
-     * @return true if move is valid
-     */
-    public boolean isValidBlack()
-    {
-        if ( move.getEndPoint().getY() == 0 )
-            move.setType(2);
-
-        return hasNotMovedBlack() || moveForwardBlack() || moveDiagonalBlack() || enPassanteBlack();
+    public boolean isValidBlack() {
+        return isValidInDirection(BLACK_FORWARD);
     }
 
-    /**
-     * Checks if black piece has not moved yet.
-     *
-     * @return true if piece has not moved
-     */
-    public boolean hasNotMovedBlack()
-    {
-        if ( !hasMoved()
-                && move.getStartPoint().getX() == move.getEndPoint().getX()
-                && (move.getStartPoint().getY() - move.getEndPoint().getY() == 2
-                && move.getStartPoint().getY() == 6
-                && squares[move.getStartPoint().getX()][move.getStartPoint().getY()-1].isEmpty()
-                || move.getStartPoint().getY() - move.getEndPoint().getY() == 1)
-                && move.getEndPoint().isEmpty() )
-        {
-            if ( move.getStartPoint().getY() - move.getEndPoint().getY() == 2)
-                move.setType( 5 );
-
-            return true;
-        }
-        else { return false; }
+    public boolean hasNotMovedBlack() {
+        return !hasMoved() && (canAdvanceOneSquare(BLACK_FORWARD) || canAdvanceTwoSquares(BLACK_FORWARD));
     }
 
-    /**
-     * Checks if forward move for black piece is valid.
-     *
-     * @return true if move is valid
-     */
-    public boolean moveForwardBlack()
-    {
-        return hasMoved()
-                && move.getStartPoint().getX() == move.getEndPoint().getX()
-                && (move.getStartPoint().getY() - move.getEndPoint().getY()) == 1
-                && move.getEndPoint().isEmpty();
+    public boolean moveForwardBlack() {
+        return hasMoved() && canAdvanceOneSquare(BLACK_FORWARD);
     }
 
-    /**
-     * Checks if vertical move for black piece is valid.
-     *
-     * @return true if move is valid
-     */
     public boolean moveDiagonalBlack() {
-        return Math.abs(move.getStartPoint().getX() - move.getEndPoint().getX()) == 1
-                && move.getStartPoint().getY() - move.getEndPoint().getY() == 1
-                && !move.getEndPoint().isEmpty()
-                && move.getStartPoint().getPiece().isColor() != move.getEndPoint().getPiece().isColor();
+        return canCaptureDiagonally(BLACK_FORWARD);
     }
 
-    /**
-     * Checks if en Passante move for black piece is valid.
-     *
-     * @return true if move is valid
-     */
-    public boolean enPassanteBlack()
-    {
-        return canCaptureEnPassant(-1);
+    public boolean enPassanteBlack() {
+        return canCaptureEnPassant(BLACK_FORWARD);
+    }
+
+    private boolean isValidInDirection(int step) {
+        int promotionRank = step == WHITE_FORWARD ? 7 : 0;
+        if (move.getEndPoint().getY() == promotionRank) {
+            move.setType(Move.PROMOTION);
+        }
+        return canAdvanceOneSquare(step) || canAdvanceTwoSquares(step)
+                || canCaptureDiagonally(step) || canCaptureEnPassant(step);
+    }
+
+    private boolean canAdvanceOneSquare(int step) {
+        return move.fileDelta() == 0 && move.rankDelta() == step && move.getEndPoint().isEmpty();
+    }
+
+    private boolean canAdvanceTwoSquares(int step) {
+        Square start = move.getStartPoint();
+        int startingRank = step == WHITE_FORWARD ? 1 : 6;
+        if (hasMoved() || start.getY() != startingRank || move.fileDelta() != 0 || move.rankDelta() != 2 * step
+                || !squares[start.getX()][startingRank + step].isEmpty() || !move.getEndPoint().isEmpty()) {
+            return false;
+        }
+        move.setType(Move.DOUBLE_PAWN_PUSH);
+        return true;
+    }
+
+    private boolean canCaptureDiagonally(int step) {
+        Square target = move.getEndPoint();
+        return Math.abs(move.fileDelta()) == 1 && move.rankDelta() == step && !target.isEmpty()
+                && move.getStartPoint().getPiece().isColor() != target.getPiece().isColor();
     }
 
     private boolean canCaptureEnPassant(int step) {
         Square start = move.getStartPoint();
         Square end = move.getEndPoint();
         if (!end.isEmpty() || Board.enPassanteSquare == null
-                || start.getY() != (step == 1 ? 4 : 3)
-                || end.getY() - start.getY() != step || Math.abs(end.getX() - start.getX()) != 1
+                || start.getY() != (step == WHITE_FORWARD ? 4 : 3)
+                || move.rankDelta() != step || Math.abs(move.fileDelta()) != 1
                 || end.getX() != Board.enPassanteSquare.getX() || end.getY() != Board.enPassanteSquare.getY()) {
             return false;
         }
@@ -191,7 +104,7 @@ public class Pawn extends Piece
         if (!(captured instanceof Pawn) || captured.isColor() == isColor()) {
             return false;
         }
-        move.setType(1);
+        move.setType(Move.EN_PASSANT);
         return true;
     }
 }

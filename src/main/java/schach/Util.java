@@ -78,7 +78,7 @@ public class Util
         input.setCharAt(1, ( char ) ( move.getStartPoint().getY() + '1') );
         input.setCharAt(3, numToChar( move.getEndPoint().getX()) );
         input.setCharAt(4, ( char ) ( move.getEndPoint().getY() + '1') );
-        if (move.getType() == 2 && move.getPromotion() != 'Q') {
+        if (move.getType() == Move.PROMOTION && move.getPromotion() != 'Q') {
             input.append(move.getPromotion());
         }
         return input.toString();

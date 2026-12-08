@@ -113,7 +113,7 @@ public class BoardController
             currentMove = new Move( Game.currentMatch.getTurn().isColor(), selectedSquare, selected );
 
             if (currentMove.isAllowed(Board.SQUARES, true)) {
-                if (currentMove.getType() == 2) {
+                if (currentMove.getType() == Move.PROMOTION) {
                     javafx.scene.control.ChoiceDialog<String> dialog = new javafx.scene.control.ChoiceDialog<>(
                             "Queen", "Queen", "Rook", "Bishop", "Knight");
                     dialog.setHeaderText("Promote pawn");

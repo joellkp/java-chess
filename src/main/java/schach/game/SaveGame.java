@@ -87,45 +87,65 @@ public class SaveGame {
         boolean loaded = false;
         try {
             Match candidate = new Match(one, two);
-            for (int i = separator + 1; i < lines.size(); i++) {
-                String notation = lines.get(i);
-                expect(MOVE, notation);
-                Move move = Util.stringToMove(notation, Board.SQUARES, candidate.getTurn().isColor());
-                if (!candidate.moveHandler(move, false) || (notation.length() == 6 && move.getType() != 2)) {
-                    throw new IOException("Illegal move on line " + (i + 1));
-                }
-                candidate.swapTurn();
-            }
+            replayMoves(candidate, lines, separator + 1);
             if (candidate.getTurn() != ("1".equals(match.group(1)) ? one : two)) {
                 throw new IOException("Turn disagrees with the move history");
             }
             candidate.updateStatusForTurn();
             if (withClocks) {
-                one.setChessClock(new ChessClock(Integer.parseInt(clocks.group(1)), Integer.parseInt(clocks.group(2))));
-                two.setChessClock(new ChessClock(Integer.parseInt(clocks.group(3)), Integer.parseInt(clocks.group(4))));
-            }
-            if (withClocks) {
-                if (one.getChessClock().getDuration().isZero() && two.getChessClock().getDuration().isZero()) {
-                    throw new IOException("Both clocks are expired");
-                }
-                candidate.restoreClockResult();
+                restoreClocks(candidate, clocks);
             }
             Match previous = Game.currentMatch;
             if (previous != null) {
-                if (previous.getPlayerOne().getChessClock() != null) previous.getPlayerOne().getChessClock().stop();
-                if (previous.getPlayerTwo().getChessClock() != null) previous.getPlayerTwo().getChessClock().stop();
+                stopClock(previous.getPlayerOne());
+                stopClock(previous.getPlayerTwo());
             }
             Game.useClocks = withClocks;
             Game.currentMatch = candidate;
             loaded = true;
         } finally {
-            if (!loaded) restore.run();
+            if (!loaded) {
+                restore.run();
+            }
+        }
+    }
+
+    private static void replayMoves(Match match, List<String> lines, int firstMoveLine) throws IOException {
+        for (int i = firstMoveLine; i < lines.size(); i++) {
+            String notation = lines.get(i);
+            expect(MOVE, notation);
+            Move move = Util.stringToMove(notation, Board.SQUARES, match.getTurn().isColor());
+            boolean hasPromotionSuffix = notation.length() == 6;
+            if (!match.moveHandler(move, false) || (hasPromotionSuffix && move.getType() != Move.PROMOTION)) {
+                throw new IOException("Illegal move on line " + (i + 1));
+            }
+            match.swapTurn();
+        }
+    }
+
+    private static void restoreClocks(Match match, Matcher clocks) throws IOException {
+        ChessClock first = new ChessClock(Integer.parseInt(clocks.group(1)), Integer.parseInt(clocks.group(2)));
+        ChessClock second = new ChessClock(Integer.parseInt(clocks.group(3)), Integer.parseInt(clocks.group(4)));
+        if (first.getDuration().isZero() && second.getDuration().isZero()) {
+            throw new IOException("Both clocks are expired");
+        }
+        match.getPlayerOne().setChessClock(first);
+        match.getPlayerTwo().setChessClock(second);
+        match.restoreClockResult();
+    }
+
+    private static void stopClock(Player player) {
+        ChessClock clock = player.getChessClock();
+        if (clock != null) {
+            clock.stop();
         }
     }
 
     private static Matcher expect(Pattern pattern, String line) throws IOException {
         Matcher match = pattern.matcher(line);
-        if (!match.matches()) throw new IOException("Invalid savegame data");
+        if (!match.matches()) {
+            throw new IOException("Invalid savegame data");
+        }
         return match;
     }
 }

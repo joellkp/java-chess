@@ -7,17 +7,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The abstract piece class which inherits to the other pieces subclasses and contains classes to check certain pieces behaviours.
- *
+ * Movement rules and board state shared by all six piece types.
  *
  * @author Gruppe 18
  * @author joell
- *
  */
-public abstract class Piece
-{
+public abstract class Piece {
 
-    private Square square; // position
+    private Square square;
     private boolean color = false; // false = white, true = black
     private boolean moved = false;
     public static Move move;
@@ -28,14 +25,7 @@ public abstract class Piece
      */
     public Piece() { }
 
-    /**
-     * Constructor for Piece.
-     *
-     * @param square position of the piece
-     * @param color color of the piece
-     */
-    public Piece( Square square, boolean color )
-    {
+    public Piece(Square square, boolean color) {
         this.square = square;
         this.color = color;
     }
@@ -48,79 +38,42 @@ public abstract class Piece
      */
     public abstract boolean validMove();
 
-    /**
-     * Checks if there are pieces on the way of the move.
-     *
-     * @return false if empty
-     */
-    public boolean isBlocked()
-    {
-        int moveX = move.getEndPoint().getX() - move.getStartPoint().getX();
-        int moveY = move.getEndPoint().getY() - move.getStartPoint().getY();
-
-        moveX = moveX == 0 ? 0 : moveX / Math.abs(moveX);
-        moveY = moveY == 0 ? 0 : moveY / Math.abs(moveY);
-
-        for ( int i = Math.abs(move.getEndPoint().getX() - move.getStartPoint().getX() == 0 ? move.getEndPoint().getY()
-                - move.getStartPoint().getY() : move.getEndPoint().getX() - move.getStartPoint().getX() ) - 1; i != 0; i-- )
-        {
-            if ( !squares[move.getStartPoint().getX() + moveX][move.getStartPoint().getY() + moveY].isEmpty() )
-            {
+    /** Sliding pieces call this after checking the direction of travel. */
+    public boolean isBlocked() {
+        Square start = move.getStartPoint();
+        int fileStep = Integer.signum(move.fileDelta());
+        int rankStep = Integer.signum(move.rankDelta());
+        int distance = Math.max(Math.abs(move.fileDelta()), Math.abs(move.rankDelta()));
+        for (int step = 1; step < distance; step++) {
+            if (!squares[start.getX() + step * fileStep][start.getY() + step * rankStep].isEmpty()) {
                 return true;
-            }
-            else
-            {
-                moveX += Integer.compare(moveX, 0);
-                moveY += Integer.compare(moveY, 0);
             }
         }
         return false;
     }
 
-    /**
-     * Creates a list with the squares which are movable for the piece.
-     *
-     * @param squares the board to receive the movable fields
-     * @return the list of the movable squares
-     */
-    public List<Square> getMovableFields( Square[][] squares )
-    {
-        Move oMove = move;
-        List<Square> movableFields = new ArrayList<>();
-        for ( Square[] square : squares )
-        {
-            for ( Square sq : square )
-            {
-                if ( new Move( color, this.square, sq ).isAllowed( squares, true) )
-                    movableFields.add( sq );
-            }
+    public List<Square> getMovableFields(Square[][] board) {
+        List<Square> destinations = new ArrayList<>();
+        for (Move legalMove : legalMovesOn(board)) {
+            destinations.add(legalMove.getEndPoint());
         }
-
-        move = oMove;
-        return movableFields;
+        return destinations;
     }
 
-    /**
-     * Creates a list with the moves which are possible for the piece.
-     *
-     * @return the list of the possible moves
-     */
-    public List<Move> getMoves()
-    {
-        Move oMove = move;
-        List<Move> moves = new ArrayList<>();
+    public List<Move> getMoves() {
+        return legalMovesOn(squares);
+    }
 
-        for ( Square[] square : squares )
-        {
-            for ( Square sq : square )
-            {
-                Move m = new Move( color, this.square, sq );
-                if ( m.isAllowed(squares, true) )
-                    moves.add(m);
+    private List<Move> legalMovesOn(Square[][] board) {
+        List<Move> moves = new ArrayList<>();
+        for (Square[] file : board) {
+            for (Square destination : file) {
+                Move candidate = new Move(color, square, destination);
+                if (candidate.isAllowed(board, true)) {
+                    moves.add(candidate);
+                }
             }
         }
-
-        move = oMove;
         return moves;
     }
 
@@ -131,20 +84,22 @@ public abstract class Piece
      * @param color the color of the piece
      * @return the copied piece
      */
-    public Piece createCopy( Square square, boolean color )
-    {
+    public Piece createCopy(Square square, boolean color) {
         Piece copy;
 
-        if ( this instanceof Bishop ) { copy = new Bishop( square, color ); }
-        else if ( this instanceof King ) { copy = new King( square, color ); }
-        else if ( this instanceof Knight ) { copy = new Knight( square, color ); }
-        else if ( this instanceof Pawn ) { copy = new Pawn( square, color ); }
-        else if ( this instanceof Queen ) { copy = new Queen( square, color ); }
-        else { copy = new Rook( square, color ); }
-
-        if ( this.hasMoved() )
-            copy.setMoved(true);
-
+        if (this instanceof Bishop) {
+            copy = new Bishop(square, color);
+        } else if (this instanceof King) {
+            copy = new King(square, color);
+        } else if (this instanceof Knight) {
+            copy = new Knight(square, color);
+        } else if (this instanceof Pawn) {
+            copy = new Pawn(square, color);
+        } else if (this instanceof Queen) {
+            copy = new Queen(square, color);
+        } else {
+            copy = new Rook(square, color);
+        }
         copy.moved = this.moved;
         return copy;
     }
@@ -154,14 +109,14 @@ public abstract class Piece
      *
      * @return the value of the piece
      */
-    public int getValue()
-    {
-        if ( this instanceof Bishop ) { return 1; }
-        else if ( this instanceof King ) { return 3; }
-        else if ( this instanceof Knight ) { return 1; }
-        else if ( this instanceof Pawn ) { return 0; }
-        else if ( this instanceof Queen ) { return 2; }
-        else { return 1; }
+    public int getValue() {
+        if (this instanceof King) {
+            return 3;
+        }
+        if (this instanceof Queen) {
+            return 2;
+        }
+        return this instanceof Pawn ? 0 : 1;
     }
 
     /**
@@ -169,8 +124,7 @@ public abstract class Piece
      *
      * @return moved if piece has moved
      */
-    public boolean hasMoved()
-    {
+    public boolean hasMoved() {
         return moved;
     }
 
@@ -179,18 +133,15 @@ public abstract class Piece
      *
      * @param moved if the piece has moved
      */
-    public void setMoved( boolean moved )
-    {
+    public void setMoved(boolean moved) {
         this.moved = moved;
     }
 
-    public Square getSquare()
-    {
+    public Square getSquare() {
         return square;
     }
 
-    public void setSquare( Square square )
-    {
+    public void setSquare(Square square) {
         this.square = square;
     }
 
@@ -199,18 +150,11 @@ public abstract class Piece
      *
      * @return color if piece is black
      */
-    public boolean isColor()
-    {
+    public boolean isColor() {
         return color;
     }
 
-    /**
-     * Setter for color.
-     *
-     * @param color color of the piece
-     */
-    public void setColor( boolean color )
-    {
+    public void setColor(boolean color) {
         this.color = color;
     }
 }

@@ -1,60 +1,32 @@
 package schach.pieces;
 
+import schach.game.Move;
 import schach.game.Square;
 
 /**
- * The king subclass which contains information about the king's behaviour.
- *
- *
  * @author Gruppe 18
  * @author joell
- *
  */
-public class King extends Piece
-{
+public class King extends Piece {
 
-    /**
-     * Constructor for King.
-     *
-     * @param square the square position
-     * @param color color of the piece
-     */
-    public King( Square square, boolean color )
-    {
-        super( square, color );
+    public King(Square square, boolean color) {
+        super(square, color);
     }
 
-    /**
-     * Checks if move is valid.
-     *
-     * @return true if move is valid
-     */
     @Override
-    public boolean validMove()
-    {
-        if ( Math.abs(move.getEndPoint().getX() - move.getStartPoint().getX()) <= 1
-                && Math.abs(move.getEndPoint().getY() - move.getStartPoint().getY()) <= 1 )
-        {
+    public boolean validMove() {
+        int files = Math.abs(move.fileDelta());
+        int ranks = Math.abs(move.rankDelta());
+        if (files <= 1 && ranks <= 1) {
             return true;
         }
-        else if ( !super.hasMoved()
-                && Math.abs(move.getEndPoint().getX() - move.getStartPoint().getX()) == 2
-                && move.getEndPoint().getY() - move.getStartPoint().getY() == 0 )
-        {
-            return checkRochade();
-        }
-        else { return false; }
+        return !hasMoved() && files == 2 && ranks == 0 && checkRochade();
     }
 
-    /**
-     * Checks if move is rochade.
-     *
-     * @return true if move is rochade
-     */
-    public boolean checkRochade()
-    {
+    /** Tests castling rights, the rook's path, and the king's starting, crossing and landing squares. */
+    public boolean checkRochade() {
         int rank = isColor() ? 7 : 0;
-        int direction = Integer.signum(move.getEndPoint().getX() - move.getStartPoint().getX());
+        int direction = Integer.signum(move.fileDelta());
         if (move.getStartPoint().getX() != 4 || move.getStartPoint().getY() != rank) {
             return false;
         }
@@ -73,7 +45,7 @@ public class King extends Piece
                 return false;
             }
         }
-        move.setType(direction > 0 ? 4 : 3);
+        move.setType(direction > 0 ? Move.CASTLE_KINGSIDE : Move.CASTLE_QUEENSIDE);
         return true;
     }
 }

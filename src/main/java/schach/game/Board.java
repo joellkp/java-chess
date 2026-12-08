@@ -23,14 +23,15 @@ import java.util.List;
 public class Board
 {
 
-    public final static Square[][] SQUARES = new Square[8][8]; // Square array which represents the board
-    public final static List<Piece> WHITE_PIECES = new ArrayList<>(); // A public list for the living white pieces on the board
-    public final static List<Piece> BLACK_PIECES = new ArrayList<>(); // A public list for the living black pieces on the board
-    public final static List<Piece> BEATEN_PIECES = new ArrayList<>(); // A public list for the beaten pieces on the board
-    public final static Piece WHITE_KING; // An extra field for the white king for easier checking for the game's status
-    public final static Piece BLACK_KING; // An extra field for the black king for easier checking for the game's status
-    public static Square enPassanteSquare = null; // If an en Passante is possible, this square will have the information
-    private final Square[][] squaresCopy = new Square[8][8]; // A private field for a copy for simulation purposes
+    public static final Square[][] SQUARES = new Square[8][8];
+    public static final List<Piece> WHITE_PIECES = new ArrayList<>();
+    public static final List<Piece> BLACK_PIECES = new ArrayList<>();
+    public static final List<Piece> BEATEN_PIECES = new ArrayList<>();
+    public static final Piece WHITE_KING;
+    public static final Piece BLACK_KING;
+    public static Square enPassanteSquare;
+    private final Square[][] squaresCopy = new Square[8][8];
+
     static
     {
         createSquares(); // Initialize the squares on the board
@@ -73,42 +74,28 @@ public class Board
      */
     public static void createPieces()
     {
-        // create white pawns
-        for ( int x = 0; x < 8; x++ ) { SQUARES[x][1].setPiece( new Pawn( SQUARES[x][1], Util.WHITE ) ); }
-        // create black pawns
-        for ( int x = 0; x < 8; x++ ) { SQUARES[x][6].setPiece( new Pawn( SQUARES[x][6], Util.BLACK ) ); }
+        setUpSide(Util.WHITE, 0, 1, WHITE_KING);
+        setUpSide(Util.BLACK, 7, 6, BLACK_KING);
+    }
 
-        // create rooks
-        SQUARES[0][0].setPiece( new Rook( SQUARES[0][0], Util.WHITE ) );
-        SQUARES[7][0].setPiece( new Rook( SQUARES[7][0], Util.WHITE ) );
-        SQUARES[0][7].setPiece( new Rook( SQUARES[0][7], Util.BLACK ) );
-        SQUARES[7][7].setPiece( new Rook( SQUARES[7][7], Util.BLACK ) );
+    private static void setUpSide(boolean color, int backRank, int pawnRank, Piece king) {
+        for (Square[] file : SQUARES) {
+            Square pawnSquare = file[pawnRank];
+            pawnSquare.setPiece(new Pawn(pawnSquare, color));
+        }
+        place(new Rook(SQUARES[0][backRank], color));
+        place(new Knight(SQUARES[1][backRank], color));
+        place(new Bishop(SQUARES[2][backRank], color));
+        place(new Queen(SQUARES[3][backRank], color));
+        king.setSquare(SQUARES[4][backRank]);
+        place(king);
+        place(new Bishop(SQUARES[5][backRank], color));
+        place(new Knight(SQUARES[6][backRank], color));
+        place(new Rook(SQUARES[7][backRank], color));
+    }
 
-        // create knights
-        SQUARES[1][0].setPiece( new Knight( SQUARES[1][0], Util.WHITE ) );
-        SQUARES[6][0].setPiece( new Knight( SQUARES[6][0], Util.WHITE ) );
-        SQUARES[1][7].setPiece( new Knight( SQUARES[1][7], Util.BLACK ) );
-        SQUARES[6][7].setPiece( new Knight( SQUARES[6][7], Util.BLACK ) );
-
-        // create bishops
-        SQUARES[2][0].setPiece( new Bishop( SQUARES[2][0], Util.WHITE ) );
-        SQUARES[5][0].setPiece( new Bishop( SQUARES[5][0], Util.WHITE ) );
-        SQUARES[2][7].setPiece( new Bishop( SQUARES[2][7], Util.BLACK ) );
-        SQUARES[5][7].setPiece( new Bishop( SQUARES[5][7], Util.BLACK ) );
-
-        // create queens
-        SQUARES[3][0].setPiece( new Queen( SQUARES[3][0], Util.WHITE ) );
-        SQUARES[3][7].setPiece( new Queen( SQUARES[3][7], Util.BLACK ) );
-
-        // create kings
-        SQUARES[4][0].setPiece( new King( SQUARES[4][0], Util.WHITE ) );
-        SQUARES[4][7].setPiece( new King( SQUARES[4][7], Util.BLACK ) );
-
-        // assign kings to fields
-        WHITE_KING.setSquare( SQUARES[4][0] );
-        BLACK_KING.setSquare( SQUARES[4][7] );
-        SQUARES[4][0].setPiece( WHITE_KING );
-        SQUARES[4][7].setPiece( BLACK_KING );
+    private static void place(Piece piece) {
+        piece.getSquare().setPiece(piece);
     }
 
     /**
@@ -120,16 +107,15 @@ public class Board
      */
     public static void addPieces( Square[][] squares, List<Piece> pieces, boolean color )
     {
-        for ( int i = squares.length-1; i >= 0; i-- )
-        {
-            for ( Square j : squares[i] )
-            {
-                try
-                {
-                    if ( !j.isEmpty() && j.getPiece().isColor() == color )
-                        pieces.add(j.getPiece());
+        for (int file = squares.length - 1; file >= 0; file--) {
+            for (Square square : squares[file]) {
+                if (square == null || square.isEmpty()) {
+                    continue;
                 }
-                catch (Throwable ignored) { }
+                Piece piece = square.getPiece();
+                if (piece != null && piece.isColor() == color) {
+                    pieces.add(piece);
+                }
             }
         }
     }
@@ -183,7 +169,7 @@ public class Board
      * @param pieceClass the class of the piece
      * @return true if the list contains the piece
      */
-    public static boolean listContains( boolean color, Class pieceClass )
+    public static boolean listContains( boolean color, Class<?> pieceClass )
     {
         List<Piece> pieces = color ? BLACK_PIECES : WHITE_PIECES;
         for ( Piece p : pieces )
@@ -202,16 +188,9 @@ public class Board
      */
     public static void replacePiece( Piece piece, Piece replacement )
     {
-        if ( piece.isColor() )
-        {
-            BLACK_PIECES.remove( piece );
-            BLACK_PIECES.add( replacement );
-        }
-        else
-        {
-            WHITE_PIECES.remove( piece );
-            WHITE_PIECES.add( replacement );
-        }
+        List<Piece> pieces = piece.isColor() ? BLACK_PIECES : WHITE_PIECES;
+        pieces.remove(piece);
+        pieces.add(replacement);
     }
 
     /**
