@@ -43,6 +43,8 @@ public class BoardView extends AnchorPane
     private final Button redo = new Button();
     private final Button pauseClock = new Button();
     private final Button save = new Button("  "+ Game.languagePack.getString( "save" ) );
+    private final Label[] fileLabels = new Label[8];
+    private final Label[] rankLabels = new Label[8];
     private GridPane squaresPane = new GridPane();
     private final Label statusLabel = new Label();
     private final ListView<Move> history = new ListView<>( FXCollections.observableArrayList() );
@@ -195,16 +197,12 @@ public class BoardView extends AnchorPane
      */
     public void addLabels()
     {
-        for (int i = 1; i <= 8; i++) {
-            Label lbl = new Label("" + i + "");
-            Util.setLayout(lbl, 280, 780 - i * 80);
-            getChildren().add(lbl);
-        }
-
-        for (int i = 0; i <= 8; i++) {
-            Label lbl = new Label("" + Util.numToChar(i) + "");
-            Util.setLayout(lbl, 340+ i * 80, 760 );
-            getChildren().add(lbl);
+        for (int i = 0; i < 8; i++) {
+            rankLabels[i] = new Label();
+            fileLabels[i] = new Label();
+            Util.setLayout(rankLabels[i], 280, 140 + i * 80);
+            Util.setLayout(fileLabels[i], 340 + i * 80, 760);
+            getChildren().addAll(rankLabels[i], fileLabels[i]);
         }
 
         Label beatenLabel = new Label( Game.languagePack.getString( "beaten" ) );
@@ -229,10 +227,9 @@ public class BoardView extends AnchorPane
      */
     public GridPane drawBoard()
     {
-        int playerSide = 7;
+        boolean blackAtBottom = Game.settingRotateBoard && Game.currentMatch.getTurn().isColor();
         if ( Game.settingRotateBoard )
         {
-            playerSide = Game.currentMatch.getTurn().isColor() ? 0 : 7;
             if ( Game.useClocks )
             {
                 if ( Game.currentMatch.getTurn() == Game.currentMatch.getPlayerOne() )
@@ -262,11 +259,15 @@ public class BoardView extends AnchorPane
         grid.setPrefHeight( 820 );
         grid.setPrefWidth( 300 );
 
-        for (int y = Board.SQUARES.length-1; y >= 0; y-- )
-        {
-            for ( int x = 0; x < Board.SQUARES[y].length; x++ )
-            {
-                grid.add( createButton( Board.SQUARES[x][y] ), x, Math.abs(playerSide - y) );
+        for (int index = 0; index < 8; index++) {
+            fileLabels[index].setText(String.valueOf(Util.numToChar(blackAtBottom ? 7 - index : index)));
+            rankLabels[index].setText(Integer.toString(blackAtBottom ? index + 1 : 8 - index));
+        }
+        for (int file = 0; file < 8; file++) {
+            for (int rank = 0; rank < 8; rank++) {
+                int column = blackAtBottom ? 7 - file : file;
+                int row = blackAtBottom ? rank : 7 - rank;
+                grid.add(createButton(Board.SQUARES[file][rank]), column, row);
             }
         }
 

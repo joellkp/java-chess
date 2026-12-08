@@ -60,13 +60,10 @@ public class Board
      */
     public static void createSquares()
     {
-        boolean color = Util.BLACK;
-        for ( int x = 0; x < SQUARES.length; x++ ) {
-            color = color ? Util.WHITE : Util.BLACK;
-            for ( int y = 0; y < SQUARES[x].length; y++ ) {
-                // give all squares their pos and set it empty
-                SQUARES[x][y] = new Square( x, y, color );
-                color = color ? Util.WHITE : Util.BLACK;
+        for (int file = 0; file < SQUARES.length; file++) {
+            for (int rank = 0; rank < SQUARES[file].length; rank++) {
+                boolean dark = (file + rank) % 2 == 0;
+                SQUARES[file][rank] = new Square(file, rank, dark);
             }
         }
     }
