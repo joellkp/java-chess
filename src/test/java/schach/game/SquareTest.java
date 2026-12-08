@@ -49,7 +49,8 @@ public class SquareTest {
         Board.SQUARES[7][3].setPiece(rookB);
         Board.BLACK_PIECES.add(rookB);
         assertTrue(Board.SQUARES[7][1].isThreatened(Board.SQUARES, Board.BLACK_PIECES, false));
-        assertFalse(Board.SQUARES[7][1].isThreatened(Board.SQUARES, Board.WHITE_PIECES, false));
+        // The white rook on h1 defends its own pawn on h2.
+        assertTrue(Board.SQUARES[7][1].isThreatened(Board.SQUARES, Board.WHITE_PIECES, false));
     }
 
     /**

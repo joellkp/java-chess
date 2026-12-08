@@ -1,5 +1,6 @@
 package schach.view;
 
+import schach.Util;
 import javafx.collections.FXCollections;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -49,31 +50,31 @@ public class NewGameView extends GridPane
         setHgap( 20 );
         setPadding( new Insets( 50 ) );
 
-        chessClockOne.visibleProperty().bind( useClocks.selectedProperty() );
-        chessClockTwo.visibleProperty().bind( useClocks.selectedProperty() );
+        chessClockOne.getLabel().visibleProperty().bind( useClocks.selectedProperty() );
+        chessClockTwo.getLabel().visibleProperty().bind( useClocks.selectedProperty() );
 
         this.add( new Label( Game.languagePack.getString( "startANewGame" ) + ":"), 0,0 );
         this.add( new Label( Game.languagePack.getString( "chooseOpponent" ) + ":" ), 0, 2 );
         this.add( new Label( Game.languagePack.getString( "clocks" ) + ":" ), 0, 4 );
-        this.add( chessClockOne, 0, 6);
-        this.add( chessClockTwo, 2, 6);
+        this.add( chessClockOne.getLabel(), 0, 6);
+        this.add( chessClockTwo.getLabel(), 2, 6);
         this.add( chooseOpponent, 2, 2 );
         this.add( btnBack, 0, 9 );
         this.add( settings, 0, 10);
         this.add( lblColor, 0, 3 );
         this.add( useClocks, 2, 4);
 
-        ImageView imgBack = new ImageView("file:src/main/resources/images/home.png");
+        ImageView imgBack = new ImageView(Util.imageUrl("home.png"));
         imgBack.setFitWidth(20);
         imgBack.setFitHeight(20);
         btnBack.setGraphic(imgBack);
 
-        ImageView imgSettings = new ImageView("file:src/main/resources/images/settings.png");
+        ImageView imgSettings = new ImageView(Util.imageUrl("settings.png"));
         imgSettings.setFitWidth(20);
         imgSettings.setFitHeight(20);
         settings.setGraphic(imgSettings);
 
-        ImageView imgStart = new ImageView("file:src/main/resources/images/continue.png");
+        ImageView imgStart = new ImageView(Util.imageUrl("continue.png"));
         imgStart.setFitWidth(20);
         imgStart.setFitHeight(20);
         btnStart.setGraphic(imgStart);

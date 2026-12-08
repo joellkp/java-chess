@@ -113,18 +113,8 @@ public class ConsoleDisplay
             if ( amount >= 1 && amount <= Game.currentMatch.getHistory().size() )
             {
 
-                // create the a list of moves corresponding to the given amount by sub listing the match history
-                List<Move> moveList = new ArrayList<>(Game.currentMatch.getHistory()
-                        .subList( Game.currentMatch.getHistory().size() - amount, Game.currentMatch.getHistory().size()) );
-
-                // undo moves in reversed order and swap turn after every move
-                for ( int i = moveList.size() - 1; i >= 0; i-- )
-                {
-                    Move move = moveList.get(i);
-                    move.undo( Board.SQUARES );
-                    Game.currentMatch.getHistory().remove( move );
-                    Game.currentMatch.getRedoableMoves().add( move );
-                    Game.currentMatch.swapTurn();
+                for (int i = 0; i < amount; i++) {
+                    Game.currentMatch.undoLastMove();
                 }
                 if ( Game.useClocks ) { GUIMatchModel.swapClock(); }
                 // display board after undoing moves
@@ -151,18 +141,8 @@ public class ConsoleDisplay
             if ( amount >= 1 && amount <= Game.currentMatch.getRedoableMoves().size() )
             {
 
-                // create the a list of moves corresponding to the given amount by sub listing the match history
-                List<Move> moveList = new ArrayList<>(Game.currentMatch.getRedoableMoves()
-                        .subList( Game.currentMatch.getRedoableMoves().size() - amount, Game.currentMatch.getRedoableMoves().size()) );
-
-                // undo moves in reversed order and swap turn after every move
-                for ( int i = moveList.size() - 1; i >= 0; i-- )
-                {
-                    Move move = moveList.get(i);
-                    move.execute( Board.SQUARES );
-                    Game.currentMatch.getRedoableMoves().remove( move );
-                    Game.currentMatch.getHistory().add( move );
-                    Game.currentMatch.swapTurn();
+                for (int i = 0; i < amount; i++) {
+                    Game.currentMatch.redoLastMove();
                 }
                 if ( Game.useClocks ) { GUIMatchModel.swapClock(); }
                 // display board after undoing moves
@@ -232,8 +212,11 @@ public class ConsoleDisplay
     {
         if ( Game.currentMatch.active )
         {
-            new SaveGame( Game.currentMatch );
-            System.out.println( Game.languagePack.getString( "createdSaveGame" ) );
+            try {
+                System.out.println(Game.languagePack.getString("createdSaveGame") + " " + SaveGame.save(Game.currentMatch));
+            } catch (java.io.IOException e) {
+                System.err.println(e.getMessage());
+            }
         }
         else { System.out.println( Game.languagePack.getString( "noGameRunning" ) ); }
     }
@@ -263,25 +246,9 @@ public class ConsoleDisplay
      *
      * @param status the status of the current match
      */
-    public static void displayStatusMessage( int status )
-    {
-        String colorKey = Util.booleanToColorString( Game.currentMatch.getTurn().isColor() );
-        switch ( status )
-        {
-            case 1:
-                System.out.println( Game.languagePack.getString( "player" ) + " "
-                        + Game.languagePack.getString( colorKey ) + " "
-                        + Game.languagePack.getString( "check" ));
-                break;
-            case 2:
-                System.out.println( Game.languagePack.getString( "player" ) + " "
-                        + Game.languagePack.getString( colorKey ) + " "
-                        + Game.languagePack.getString( "checkmate" ));
-                break;
-            case 3:
-                System.out.println( Game.languagePack.getString( "draw" ) );
-                break;
-        }
+    public static void displayStatusMessage(int status) {
+        String message = Util.statusMessage(status, !Game.currentMatch.getTurn().isColor());
+        if (!message.isEmpty()) System.out.println(message);
     }
 
     /**

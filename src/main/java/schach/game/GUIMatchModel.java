@@ -1,6 +1,7 @@
 package schach.game;
 
 import javafx.scene.Scene;
+import schach.controller.BoardController;
 import schach.view.BoardView;
 
 /**
@@ -24,14 +25,18 @@ public class GUIMatchModel {
         if ( Game.useClocks )
         {
             bView.drawChessClocks();
-            startClocks();
+            if (Game.currentMatch.active) startClocks();
         }
         bView.setSquaresPane( bView.drawBoard() );
         bView.getChildren().add( bView.getSquaresPane() );
-        if ( !Game.currentMatch.getTurn().isHuman() )
+        BoardController.clearSelection();
+        bView.handleStatus(Game.currentMatch.getStatus(), Game.currentMatch.getTurn().isColor());
+        bView.getHistory().getItems().setAll(Game.currentMatch.getHistory());
+        bView.getBeaten().getItems().setAll(Board.BEATEN_PIECES);
+        if ( Game.currentMatch.active && !Game.currentMatch.getTurn().isHuman() )
         {
             Game.currentMatch.getTurn().makeMove();
-            bView.update( Game.currentMatch.getHistory().get(0) );
+            bView.update(Game.currentMatch.getHistory().get(Game.currentMatch.getHistory().size() - 1));
             Game.currentMatch.afterMove( Game.useGUI );
             bView.redrawBoard();
         }
@@ -46,16 +51,15 @@ public class GUIMatchModel {
      */
     public static void undoMoveInGUI( Move move, BoardView boardView )
     {
-        move.undo( Board.SQUARES );
-        Game.currentMatch.getHistory().remove( move );
-        Game.currentMatch.getRedoableMoves().add( move );
+        Game.currentMatch.undoLastMove();
+        BoardController.clearSelection();
 
         boardView.getHistory().getItems().set( boardView.getHistory().getItems().indexOf( move ), move );
 
         if ( move.getToBeBeatenPiece() != null ) { boardView.getBeaten().getItems().remove(boardView.getBeaten().getItems().size() - 1); }
 
-        Game.currentMatch.swapTurn();
-        if ( Game.useClocks ) { swapClock(); }
+        boardView.handleStatus(Game.currentMatch.getStatus(), Game.currentMatch.getTurn().isColor());
+        if (Game.useClocks) swapClock();
     }
 
     /**
@@ -66,16 +70,15 @@ public class GUIMatchModel {
      */
     public static void redoMoveInGUI( Move move, BoardView boardView )
     {
-        move.execute( Board.SQUARES );
-        Game.currentMatch.getRedoableMoves().remove( move );
-        Game.currentMatch.getHistory().add( move );
+        Game.currentMatch.redoLastMove();
+        BoardController.clearSelection();
 
         boardView.getHistory().getItems().set( boardView.getHistory().getItems().indexOf( move ), move );
 
         if ( move.getToBeBeatenPiece() != null ) { boardView.getBeaten().getItems().add( move.getToBeBeatenPiece() ); }
 
-        Game.currentMatch.swapTurn();
-        if ( Game.useClocks ) { swapClock(); }
+        boardView.handleStatus(Game.currentMatch.getStatus(), Game.currentMatch.getTurn().isColor());
+        if (Game.useClocks) swapClock();
     }
 
     /**
@@ -99,6 +102,13 @@ public class GUIMatchModel {
     {
         Match m = Game.currentMatch;
 
+        if (!m.active) {
+            m.getPlayerOne().getChessClock().pause();
+            m.getPlayerTwo().getChessClock().pause();
+            return;
+        }
+        m.getPlayerOne().getChessClock().start();
+        m.getPlayerTwo().getChessClock().start();
         if ( m.getTurn() == m.getPlayerOne() )
         {
             m.getPlayerTwo().getChessClock().pause();

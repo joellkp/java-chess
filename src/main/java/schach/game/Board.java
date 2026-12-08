@@ -49,6 +49,7 @@ public class Board
      */
     public static void createBoard()
     {
+        reset();
         createPieces();
         addPieces( SQUARES, WHITE_PIECES, Util.WHITE );
         addPieces( SQUARES, BLACK_PIECES, Util.BLACK );
@@ -141,12 +142,16 @@ public class Board
      */
     public void createBoardCopy()
     {
-        for ( int x = 0; x < SQUARES.length; x++ ) {
-            for ( int y = 0; y < SQUARES[x].length; y++ ) {
-                squaresCopy[x][y] = new Square(SQUARES[x][y]);
+        createBoardCopy(SQUARES);
+    }
+
+    void createBoardCopy(Square[][] source) {
+        for ( int x = 0; x < source.length; x++ ) {
+            for ( int y = 0; y < source[x].length; y++ ) {
+                squaresCopy[x][y] = new Square(source[x][y]);
             }
         }
-        if ( enPassanteSquare != null ) { Move.enPassanteSquareSimulation = squaresCopy[ enPassanteSquare.getX() ][ enPassanteSquare.getY() ]; }
+
     }
 
     /**
@@ -213,8 +218,39 @@ public class Board
     }
 
     /**
-     * Resets the board of the game
+     * Keeps the current board intact if loading a replacement game fails.
      */
+    static Runnable preservePosition() {
+        Square[][] saved = new Square[SQUARES.length][];
+        for (int file = 0; file < SQUARES.length; file++) {
+            saved[file] = SQUARES[file].clone();
+        }
+        List<Piece> white = new ArrayList<>(WHITE_PIECES);
+        List<Piece> black = new ArrayList<>(BLACK_PIECES);
+        List<Piece> captured = new ArrayList<>(BEATEN_PIECES);
+        Square enPassant = enPassanteSquare;
+        Square whiteKingSquare = WHITE_KING.getSquare();
+        Square blackKingSquare = BLACK_KING.getSquare();
+        boolean whiteKingMoved = WHITE_KING.hasMoved();
+        boolean blackKingMoved = BLACK_KING.hasMoved();
+        return () -> {
+            for (int file = 0; file < SQUARES.length; file++) {
+                System.arraycopy(saved[file], 0, SQUARES[file], 0, saved[file].length);
+            }
+            WHITE_PIECES.clear();
+            WHITE_PIECES.addAll(white);
+            BLACK_PIECES.clear();
+            BLACK_PIECES.addAll(black);
+            BEATEN_PIECES.clear();
+            BEATEN_PIECES.addAll(captured);
+            enPassanteSquare = enPassant;
+            WHITE_KING.setSquare(whiteKingSquare);
+            BLACK_KING.setSquare(blackKingSquare);
+            WHITE_KING.setMoved(whiteKingMoved);
+            BLACK_KING.setMoved(blackKingMoved);
+        };
+    }
+
     public static void reset()
     {
         createSquares();
@@ -235,7 +271,6 @@ public class Board
      */
     public Square[][] getSquaresCopy()
     {
-        Square[][] squares = squaresCopy; // Need to create another copy for the PMD
-        return squares;
+        return squaresCopy;
     }
 }

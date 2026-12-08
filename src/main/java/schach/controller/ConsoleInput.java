@@ -85,12 +85,18 @@ public class ConsoleInput
             {
                 currentInput = scanner.nextLine();
                 String fileName = currentInput + ".savegame";
-                SaveGame.load( fileName );
+                try {
+                    SaveGame.load(SaveGame.DIRECTORY.resolve(fileName));
+                    break;
+                } catch (java.io.IOException e) {
+                    System.err.println(e.getMessage());
+                }
             }
-            while ( currentInput == null || Game.currentMatch == null );
+            while (true);
         }
 
         this.currentInput = null;
+        Game.currentMatch.getInput().setScanner(scanner);
         Game.currentMatch.run();
     }
 
@@ -171,6 +177,10 @@ public class ConsoleInput
     {
         do
         {
+            if (!scanner.hasNextLine()) {
+                Game.currentMatch.active = false;
+                return;
+            }
             currentInput = scanner.nextLine();
             if ( !Game.currentMatch.active ) { return; }
         }
@@ -266,7 +276,7 @@ public class ConsoleInput
                     && Util.isValidNum( currentInput.charAt(1) )
                     && Util.isValidNum( currentInput.charAt(4) )
                     && currentInput.charAt(2) == '-'
-                    && ( currentInput.length() == 5 || charList.contains( currentInput.charAt(5) ) );
+                    && ( currentInput.length() == 5 || currentInput.length() == 6 && charList.contains( currentInput.charAt(5) ) );
         }
         catch (Throwable ignored) { return false; }
     }

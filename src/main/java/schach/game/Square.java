@@ -1,6 +1,7 @@
 package schach.game;
 
 import schach.pieces.Pawn;
+import schach.pieces.King;
 import schach.pieces.Piece;
 
 import java.util.List;
@@ -88,57 +89,50 @@ public class Square
      */
     public boolean isThreatened( Square[][] squares, boolean colorOfThreat, boolean useIsCheck )
     {
-        List<Piece> checkPieces = !colorOfThreat ? Board.WHITE_PIECES : Board.BLACK_PIECES;
-        Square checkedSquare = new Square(this);
-        if ( checkedSquare.isEmpty() || checkedSquare.getPiece().isColor() == colorOfThreat )
-        {
-            checkedSquare.setPiece( new Pawn( checkedSquare, !colorOfThreat ) );
-        }
-        Move oMove = Piece.move;
-        try
-        {
-            for ( Piece p : checkPieces )
-            {
-                Square threat = new Square( p.getSquare().getX(), p.getSquare().getY() );
-                threat.setPiece( p );
-                if ( new Move( colorOfThreat, threat, checkedSquare ).isAllowed(squares, useIsCheck) )
+        for (Square[] file : squares) {
+            for (Square source : file) {
+                Piece piece = source.getPiece();
+                if (piece != null && piece.isColor() == colorOfThreat && attacks(squares, piece)) {
                     return true;
+                }
             }
-            return false;
         }
-        catch (Throwable ignored) { return false; }
-        finally { Piece.move = oMove; }
+        return false;
     }
 
-    /**
-     * Checks if square is threatened by a list of pieces
-     *
-     * @param squares the board where the square is checked
-     * @param pieces checking pieces
-     * @param useIsCheck true if tested moves shall be checked for check after it's execution
-     * @return true if piece is threatened
-     */
-    public boolean isThreatened( Square[][] squares, List<Piece> pieces, boolean useIsCheck )
-    {
-        Move oMove = Piece.move;
-        Square checkedSquare = new Square(this);
-        if ( checkedSquare.isEmpty() )
-            checkedSquare.setPiece(new Pawn(checkedSquare, false));
-
-        try
-        {
-            for ( Piece p : pieces )
-            {
-                checkedSquare.setColor( !p.isColor() );
-                Square threat = new Square( p.getSquare().getX(), p.getSquare().getY() );
-                threat.setPiece(p);
-                if ( new Move( p.isColor(), threat, checkedSquare ).isAllowed( squares, useIsCheck ))
-                    return true;
+    /** Attack maps also include pinned pieces and defended friendly squares. */
+    public boolean isThreatened(Square[][] squares, List<Piece> pieces, boolean useIsCheck) {
+        for (Piece piece : pieces) {
+            if (attacks(squares, piece)) {
+                return true;
             }
+        }
+        return false;
+    }
+
+    private boolean attacks(Square[][] board, Piece piece) {
+        Square source = piece.getSquare();
+        int dx = Math.abs(x - source.x);
+        int dy = y - source.y;
+        if (dx == 0 && dy == 0) {
             return false;
         }
-        catch (Throwable ignored) { return false; }
-        finally { Piece.move = oMove; }
+        if (piece instanceof Pawn) {
+            return dx == 1 && dy == (piece.isColor() ? -1 : 1);
+        }
+        if (piece instanceof King) {
+            return dx <= 1 && Math.abs(dy) <= 1;
+        }
+        Move previousMove = Piece.move;
+        Square[][] previousBoard = Piece.squares;
+        try {
+            Piece.move = new Move(piece.isColor(), source, this);
+            Piece.squares = board;
+            return piece.validMove();
+        } finally {
+            Piece.move = previousMove;
+            Piece.squares = previousBoard;
+        }
     }
 
     /**

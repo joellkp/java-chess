@@ -28,7 +28,7 @@ public class Match
     private final List<Move> redoableMoves = new ArrayList<>();
     private Player turn;
     private int status = 0;
-    public boolean active = true;
+    public volatile boolean active = true;
 
     /**
      * Constructor of a match object.
@@ -59,6 +59,7 @@ public class Match
             // if player is a human, wait for input in console
             if ( turn.isHuman() ) { input.awaitInput(); }
             else { turn.makeMove(); }
+            if (!active) break;
             // redoing moves is not possible after a new move has been done
             redoableMoves.clear();
 
@@ -68,9 +69,13 @@ public class Match
 
             // after turn check status (check, checkmate, draw) and remove enpassantesquare if needed
             afterMove( Game.useGUI );
-            ConsoleDisplay.displayTurnMessage();
+            if (active) ConsoleDisplay.displayTurnMessage();
         }
-        System.out.println( Game.languagePack.getString( "gameOver" )  );
+        if (Game.useClocks) {
+            playerOne.getChessClock().stop();
+            playerTwo.getChessClock().stop();
+        }
+        System.out.println(Game.languagePack.getString("gameOver"));
     }
 
     /**
@@ -82,6 +87,12 @@ public class Match
      */
     public boolean moveHandler( Move m, boolean skipAllowedCheck )
     {
+        Square start = m.getStartPoint();
+        Square end = m.getEndPoint();
+        if (start == null || end == null || start != Board.SQUARES[start.getX()][start.getY()]
+                || end != Board.SQUARES[end.getX()][end.getY()]) {
+            return false;
+        }
         if ( skipAllowedCheck || m.isAllowed( Board.SQUARES, true ) )
         {
             m.execute( Board.SQUARES );
@@ -106,11 +117,10 @@ public class Match
             handleStatus();
         }
 
-        checkEnPassanteSquare();
         swapTurn();
 
         if ( Game.useClocks ) { GUIMatchModel.swapClock(); }
-        if ( useGUI && !turn.isHuman() ) { turn.makeMove(); }
+        if ( active && useGUI && !turn.isHuman() ) { turn.makeMove(); }
     }
 
     /**
@@ -126,21 +136,39 @@ public class Match
      */
     public void determineGameStatus()
     {
-        status = 0;
-        try
-        {
-            if ( isCheck() )
-            {
-                status = 1;
-                if ( isCheckMate() )
-                {
-                    status = 2;
-                    return;
-                }
-            }
-            if ( isRemi() ) { status = 3; }
+        updateStatus(!turn.isColor());
+    }
+
+    private void updateStatus(boolean colorToMove) {
+        boolean check = inCheck(colorToMove);
+        boolean noMoves = hasNoMoves(colorToMove);
+        if (check && noMoves) {
+            status = 2;
+        } else if (noMoves || isRemi()) {
+            status = 3;
+        } else {
+            status = check ? 1 : 0;
         }
-        catch (Throwable ignored) { }
+        active = status < 2;
+    }
+
+    public void undoLastMove() {
+        Move move = history.remove(history.size() - 1);
+        move.undo(Board.SQUARES);
+        redoableMoves.add(move);
+        swapTurn();
+        updateStatus(turn.isColor());
+    }
+
+    public void redoLastMove() {
+        Move move = redoableMoves.remove(redoableMoves.size() - 1);
+        moveHandler(move, true);
+        swapTurn();
+        updateStatus(turn.isColor());
+    }
+
+    void updateStatusForTurn() {
+        updateStatus(turn.isColor());
     }
 
     /**
@@ -168,36 +196,25 @@ public class Match
      */
     public boolean isCheck()
     {
-        try
-        {
-            boolean playerColor = turn == playerOne;
-            Piece king = playerColor ? Board.BLACK_KING : Board.WHITE_KING;
-            return king.getSquare().isThreatened(Board.SQUARES, !playerColor, true);
-        }
-        catch (Throwable ignored) { }
-        return false;
+        return inCheck(!turn.isColor());
     }
 
-    /**
-     * Checks if the opponent's king is checkmate.
-     *
-     * @return true if opponent's king is checkmate.
-     */
-    public boolean isCheckMate()
-    {
-        boolean playerColor = turn == playerOne;
-        List<Piece> pieces = playerColor ? Board.BLACK_PIECES : Board.WHITE_PIECES;
-        Move oMove = Piece.move;
-        try
-        {
-            for ( Piece p : pieces )
-            {
-                List<Square> movableFields = p.getMovableFields(Board.SQUARES);
-                if ( movableFields.size() > 0 ) { return false; }
+    private boolean inCheck(boolean color) {
+        Piece king = color ? Board.BLACK_KING : Board.WHITE_KING;
+        return king.getSquare().isThreatened(Board.SQUARES, !color, false);
+    }
+
+    public boolean isCheckMate() {
+        return isCheck() && hasNoMoves(!turn.isColor());
+    }
+
+    private boolean hasNoMoves(boolean color) {
+        List<Piece> pieces = color ? Board.BLACK_PIECES : Board.WHITE_PIECES;
+        for (Piece piece : pieces) {
+            if (!piece.getMovableFields(Board.SQUARES).isEmpty()) {
+                return false;
             }
         }
-        catch (Throwable ignored) { }
-        finally { Piece.move = oMove; }
         return true;
     }
 
@@ -208,25 +225,13 @@ public class Match
      */
     public boolean isRemi()
     {
-        return Board.WHITE_PIECES.size() == 1 && Board.BLACK_PIECES.size() == 1
-                || Board.WHITE_PIECES.size() == 1 && Board.BLACK_PIECES.size() == 2 && Board.listContains(true, Bishop.class) ^ Board.listContains(true, Knight.class)
-                || Board.BLACK_PIECES.size() == 1 && Board.WHITE_PIECES.size() == 2 && Board.listContains(false, Bishop.class) ^ Board.listContains(false, Knight.class);
-    }
-
-    /**
-     * Resets the en passant Square after the move of the opponent if it exists
-     */
-    public void checkEnPassanteSquare()
-    {
-        try
-        {
-            if ( Board.enPassanteSquare != null && (turn == playerOne && Board.enPassanteSquare.getY() == 5)
-                    || turn == playerTwo && Board.enPassanteSquare.getY() == 2 )
-            {
-                Board.enPassanteSquare = null;
-            }
+        int count = Board.WHITE_PIECES.size() + Board.BLACK_PIECES.size();
+        if (count == 2) {
+            return true;
         }
-        catch (Throwable ignored) { }
+        return count == 3 && (Board.listContains(true, Bishop.class)
+                || Board.listContains(false, Bishop.class) || Board.listContains(true, Knight.class)
+                || Board.listContains(false, Knight.class));
     }
 
     /**

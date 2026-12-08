@@ -67,7 +67,7 @@ public class BoardView extends AnchorPane
     public void addButtons()
     {
 
-        ImageView imgSettings = new ImageView("file:src/main/resources/images/settings.png");
+        ImageView imgSettings = new ImageView(Util.imageUrl("settings.png"));
         imgSettings.setFitWidth(20);
         imgSettings.setFitHeight(20);
         settings.setGraphic(imgSettings);
@@ -77,7 +77,7 @@ public class BoardView extends AnchorPane
         settings.setPrefWidth( 250 );
         settings.setMinWidth( 250 );
 
-        ImageView imgHome = new ImageView("file:src/main/resources/images/home.png");
+        ImageView imgHome = new ImageView(Util.imageUrl("home.png"));
         imgHome.setFitWidth(20);
         imgHome.setFitHeight(20);
         exitGame.setGraphic(imgHome);
@@ -87,7 +87,7 @@ public class BoardView extends AnchorPane
         exitGame.setPrefWidth( 250 );
         exitGame.setMinWidth( 250 );
 
-        ImageView imgUndo = new ImageView("file:src/main/resources/images/left.png");
+        ImageView imgUndo = new ImageView(Util.imageUrl("left.png"));
         imgUndo.setFitWidth(20);
         imgUndo.setFitHeight(20);
         undo.setGraphic(imgUndo);
@@ -96,7 +96,7 @@ public class BoardView extends AnchorPane
         Util.setTranslate( undo, 210, 340 );
         undo.setMaxWidth( 100 );
 
-        ImageView imgRedo = new ImageView("file:src/main/resources/images/right.png");
+        ImageView imgRedo = new ImageView(Util.imageUrl("right.png"));
         imgRedo.setFitWidth(20);
         imgRedo.setFitHeight(20);
         redo.setGraphic(imgRedo);
@@ -105,7 +105,7 @@ public class BoardView extends AnchorPane
         Util.setTranslate( redo, 340, 340 );
         redo.setMaxWidth( 100 );
 
-        ImageView imgSave = new ImageView("file:src/main/resources/images/save.png");
+        ImageView imgSave = new ImageView(Util.imageUrl("save.png"));
         imgSave.setFitWidth(17);
         imgSave.setFitHeight(20);
         save.setGraphic(imgSave);
@@ -237,13 +237,13 @@ public class BoardView extends AnchorPane
             {
                 if ( Game.currentMatch.getTurn() == Game.currentMatch.getPlayerOne() )
                 {
-                    Game.currentMatch.getPlayerOne().getChessClock().setLayoutY(720);
-                    Game.currentMatch.getPlayerTwo().getChessClock().setLayoutY(115);
+                    Game.currentMatch.getPlayerOne().getChessClock().getLabel().setLayoutY(720);
+                    Game.currentMatch.getPlayerTwo().getChessClock().getLabel().setLayoutY(115);
                 }
                 else
                 {
-                    Game.currentMatch.getPlayerOne().getChessClock().setLayoutY(115);
-                    Game.currentMatch.getPlayerTwo().getChessClock().setLayoutY(720);
+                    Game.currentMatch.getPlayerOne().getChessClock().getLabel().setLayoutY(115);
+                    Game.currentMatch.getPlayerTwo().getChessClock().getLabel().setLayoutY(720);
                 }
             }
         }
@@ -291,15 +291,15 @@ public class BoardView extends AnchorPane
      */
     public void drawChessClocks()
     {
-        ChessClock clockOne = createClock( Game.currentMatch.getPlayerOne() );
-        ChessClock clockTwo = createClock( Game.currentMatch.getPlayerTwo() );
+        Label clockOne = createClock( Game.currentMatch.getPlayerOne() );
+        Label clockTwo = createClock( Game.currentMatch.getPlayerTwo() );
         Util.setLayout( clockOne, 145, 115 );
         Util.setLayout( clockTwo, 145, 720);
 
         Util.setLayout( pauseClock, 145, 400  );
         pauseClock.setMaxWidth( 50 );
         pauseClock.setMaxHeight( 20 );
-        ImageView imgPause = new ImageView("file:src/main/resources/images/pause.png");
+        ImageView imgPause = new ImageView(Util.imageUrl("pause.png"));
         imgPause.setFitWidth(20);
         imgPause.setFitHeight(20);
         pauseClock.setGraphic(imgPause);
@@ -361,7 +361,7 @@ public class BoardView extends AnchorPane
             beaten.getItems().add( move.getToBeBeatenPiece() );
 
         Game.currentMatch.determineGameStatus();
-        handleStatus( Game.currentMatch.getStatus() );
+        handleStatus(Game.currentMatch.getStatus(), !Game.currentMatch.getTurn().isColor());
         redrawBoard();
     }
 
@@ -371,35 +371,10 @@ public class BoardView extends AnchorPane
      *
      * @param status the status to be handled
      */
-    public void handleStatus( int status )
+    public void handleStatus(int status, boolean colorToMove)
     {
-        String colorKey = Game.currentMatch.getTurn().isColor() ? "black" : "white";
-
-        switch ( status )
-        {
-            case 1:
-                if ( Game.settingShowCheck )
-                {
-                    statusLabel.setText( Game.languagePack.getString( "player" ) + " " + Game.languagePack.getString( colorKey )
-                            + " " + Game.languagePack.getString( "check" ));
-                    statusLabel.visibleProperty().setValue( true );
-                }
-                break;
-            case 2:
-                statusLabel.setText( Game.languagePack.getString( "player" ) + " " + Game.languagePack.getString( !Game.currentMatch.getTurn().isColor() ? "black" : "white" )
-                        + " " + Game.languagePack.getString( "checkmate" ));
-                statusLabel.visibleProperty().setValue( true );
-                Game.currentMatch.active = false;
-                break;
-            case 3:
-                statusLabel.setText( Game.languagePack.getString( "draw" ) );
-                statusLabel.visibleProperty().setValue( true );
-                Game.currentMatch.active = false;
-                break;
-            default:
-                statusLabel.visibleProperty().setValue( false );
-                break;
-        }
+        statusLabel.setText(Util.statusMessage(status, colorToMove));
+        statusLabel.setVisible(status != 0 && (status != 1 || Game.settingShowCheck));
     }
 
     /**
@@ -475,7 +450,7 @@ public class BoardView extends AnchorPane
      * @param player the player of the chessclock
      * @return the adjusted chessclock
      */
-    public ChessClock createClock( Player player )
+    public Label createClock( Player player )
     {
         ChessClock clock = player.getChessClock();
         clock.endedProperty().addListener(new ChangeListener<Boolean>() {
@@ -496,7 +471,7 @@ public class BoardView extends AnchorPane
                 redrawBoard();
             }
         } );
-        return clock;
+        return clock.getLabel();
     }
 
     /**

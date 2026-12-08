@@ -1,5 +1,6 @@
 package schach.controller;
 
+import schach.Util;
 import javafx.event.ActionEvent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -34,6 +35,11 @@ public class BoardController
     public static Square selectedSquare = null;
     public static Move currentMove = null;
 
+    public static void clearSelection() {
+        selectedSquare = null;
+        currentMove = null;
+    }
+
     /**
      * Constructor for the BoardController.
      *
@@ -58,7 +64,13 @@ public class BoardController
             scene.setRoot( mainMenuView );
         } );
 
-        boardView.getSave().setOnAction( event -> new SaveGame( Game.currentMatch ) );
+        boardView.getSave().setOnAction(event -> {
+            try {
+                SaveGame.save(Game.currentMatch);
+            } catch (java.io.IOException e) {
+                new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.ERROR, e.getMessage()).showAndWait();
+            }
+        });
 
         boardView.getPauseClock().setOnAction( event ->
         {
@@ -72,7 +84,7 @@ public class BoardController
                 Game.currentMatch.getPlayerTwo().getChessClock().pause();
                 Game.currentMatch.active = false;
 
-                ImageView cont = new ImageView("file:src/main/resources/images/continue.png");
+                ImageView cont = new ImageView(Util.imageUrl("continue.png"));
                 cont.setFitWidth(20);
                 cont.setFitHeight(20);
                 button.setGraphic(cont);
@@ -83,7 +95,7 @@ public class BoardController
                 else { two.run(); }
 
                 Game.currentMatch.active = true;
-                ImageView pause = new ImageView("file:src/main/resources/images/pause.png");
+                ImageView pause = new ImageView(Util.imageUrl("pause.png"));
                 pause.setFitWidth(20);
                 pause.setFitHeight(20);
                 button.setGraphic(pause);
@@ -91,6 +103,7 @@ public class BoardController
             boardView.redrawBoard();
         } );
 
+        clearSelection();
         boardView.getUndo().setOnAction( event ->
         {
             try
@@ -100,13 +113,6 @@ public class BoardController
                         ? Game.currentMatch.getPlayerOne() : Game.currentMatch.getPlayerTwo() ).isHuman() )
                 {
                     GUIMatchModel.undoMoveInGUI( move, boardView );
-                    if ( !Game.currentMatch.active )
-                    {
-                        Game.currentMatch.active = true;
-                        boardView.getStatusLabel().setText(" ");
-                        boardView.getStatusLabel().visibleProperty().setValue(false);
-                    }
-                        if ( Game.useClocks ) { GUIMatchModel.swapClock(); }
                     boardView.redrawBoard();
                 }
             }
@@ -119,7 +125,6 @@ public class BoardController
             {
                 Move move = Game.currentMatch.getRedoableMoves().get( Game.currentMatch.getRedoableMoves().size() - 1);
                 GUIMatchModel.redoMoveInGUI( move, boardView );
-                if ( Game.useClocks ) { GUIMatchModel.swapClock(); }
                 boardView.redrawBoard();
             }
             catch ( Exception ignored ) { }
@@ -137,19 +142,29 @@ public class BoardController
         BoardView boardView = ( BoardView ) button.getParent().getParent();
         Square selected = Board.SQUARES[Integer.parseInt(button.getId().split(" ")[0])][Integer.parseInt(button.getId().split(" ")[1])];
 
+        if (!Game.currentMatch.active || !Game.currentMatch.getTurn().isHuman()) return;
         if ( selectedSquare == null && !selected.isEmpty() && selected.getPiece().isColor() == Game.currentMatch.getTurn().isColor()
                 && selected.getPiece().getMovableFields(Board.SQUARES).size() > 0 )
         {
             selectedSquare = selected;
             if ( Game.settingHighlightSquares ) { boardView.drawHighLights( selectedSquare ); }
         }
-        else
+        else if (selectedSquare != null)
         {
             currentMove = new Move( Game.currentMatch.getTurn().isColor(), selectedSquare, selected );
 
-            if ( Game.currentMatch.moveHandler( BoardController.currentMove, false ) )
-            {
-                executeMoveInGUI( boardView );
+            if (currentMove.isAllowed(Board.SQUARES, true)) {
+                if (currentMove.getType() == 2) {
+                    javafx.scene.control.ChoiceDialog<String> dialog = new javafx.scene.control.ChoiceDialog<>(
+                            "Queen", "Queen", "Rook", "Bishop", "Knight");
+                    dialog.setHeaderText("Promote pawn");
+                    java.util.Optional<String> selectedPiece = dialog.showAndWait();
+                    if (selectedPiece.isEmpty()) return;
+                    currentMove.setPromotion(selectedPiece.get().charAt(0));
+                }
+                if (Game.currentMatch.moveHandler(currentMove, true)) {
+                    executeMoveInGUI(boardView);
+                }
             }
             else if ( !Game.settingSelectOnePiece ) { selectedSquare = null; }
             boardView.redrawBoard();
@@ -166,7 +181,7 @@ public class BoardController
         BoardController.selectedSquare = null;
         boardView.update( currentMove );
         Game.currentMatch.afterMove( Game.useGUI );
-        if ( !Game.currentMatch.getPlayerTwo().isHuman() )
+        if ( Game.currentMatch.active && !Game.currentMatch.getTurn().isHuman() )
         {
             currentMove = Game.currentMatch.getHistory().get( Game.currentMatch.getHistory().size() - 1 );
             boardView.update( currentMove );
@@ -211,12 +226,6 @@ public class BoardController
             if ( move.equals( m )) { break; }
         }
 
-        if ( !Game.currentMatch.active )
-        {
-            Game.currentMatch.active = true;
-            boardView.getStatusLabel().setText(" ");
-            boardView.getStatusLabel().visibleProperty().setValue(false);
-        }
         boardView.redrawBoard();
     }
 }

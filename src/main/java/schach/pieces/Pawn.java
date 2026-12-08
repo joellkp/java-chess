@@ -59,6 +59,7 @@ public class Pawn extends Piece
         if ( !hasMoved()
                 && move.getStartPoint().getX() == move.getEndPoint().getX()
                 && ( move.getEndPoint().getY() - move.getStartPoint().getY() == 2
+                && move.getStartPoint().getY() == 1
                 && squares[move.getStartPoint().getX()][move.getStartPoint().getY()+1].isEmpty()
                 || move.getEndPoint().getY() - move.getStartPoint().getY() == 1 )
                 && move.getEndPoint().isEmpty() )
@@ -103,17 +104,7 @@ public class Pawn extends Piece
      */
     public boolean enPassanteWhite()
     {
-        if ( Board.enPassanteSquare != null
-                && Math.abs(move.getStartPoint().getX() - move.getEndPoint().getX()) == 1
-                && move.getEndPoint().getY() - move.getStartPoint().getY() == 1
-                && move.getEndPoint().getX() == Board.enPassanteSquare.getX()
-                && move.getEndPoint().getY() == Board.enPassanteSquare.getY()
-                && move.isPlayerColor() != squares[Board.enPassanteSquare.getX()][Board.enPassanteSquare.getY() - 1].getPiece().isColor() )
-        {
-            move.setType(1);
-            return true;
-        }
-        else { return false; }
+        return canCaptureEnPassant(1);
     }
 
     /**
@@ -139,6 +130,7 @@ public class Pawn extends Piece
         if ( !hasMoved()
                 && move.getStartPoint().getX() == move.getEndPoint().getX()
                 && (move.getStartPoint().getY() - move.getEndPoint().getY() == 2
+                && move.getStartPoint().getY() == 6
                 && squares[move.getStartPoint().getX()][move.getStartPoint().getY()-1].isEmpty()
                 || move.getStartPoint().getY() - move.getEndPoint().getY() == 1)
                 && move.getEndPoint().isEmpty() )
@@ -183,16 +175,23 @@ public class Pawn extends Piece
      */
     public boolean enPassanteBlack()
     {
-        if ( Board.enPassanteSquare != null
-                && Math.abs(move.getStartPoint().getX() - move.getEndPoint().getX()) == 1
-                && move.getStartPoint().getY() - move.getEndPoint().getY() == 1
-                && move.getEndPoint().getX() == Board.enPassanteSquare.getX()
-                && move.getEndPoint().getY() == Board.enPassanteSquare.getY()
-                && move.isPlayerColor() != squares[Board.enPassanteSquare.getX()][Board.enPassanteSquare.getY() + 1].getPiece().isColor() )
-        {
-            move.setType(1);
-            return true;
+        return canCaptureEnPassant(-1);
+    }
+
+    private boolean canCaptureEnPassant(int step) {
+        Square start = move.getStartPoint();
+        Square end = move.getEndPoint();
+        if (!end.isEmpty() || Board.enPassanteSquare == null
+                || start.getY() != (step == 1 ? 4 : 3)
+                || end.getY() - start.getY() != step || Math.abs(end.getX() - start.getX()) != 1
+                || end.getX() != Board.enPassanteSquare.getX() || end.getY() != Board.enPassanteSquare.getY()) {
+            return false;
         }
-        else { return false; }
+        Piece captured = squares[end.getX()][start.getY()].getPiece();
+        if (!(captured instanceof Pawn) || captured.isColor() == isColor()) {
+            return false;
+        }
+        move.setType(1);
+        return true;
     }
 }

@@ -78,6 +78,9 @@ public class Util
         input.setCharAt(1, ( char ) ( move.getStartPoint().getY() + '1') );
         input.setCharAt(3, numToChar( move.getEndPoint().getX()) );
         input.setCharAt(4, ( char ) ( move.getEndPoint().getY() + '1') );
+        if (move.getType() == 2 && move.getPromotion() != 'Q') {
+            input.append(move.getPromotion());
+        }
         return input.toString();
     }
 
@@ -103,7 +106,11 @@ public class Util
         }
         Square startPoint = squares[positions[0]][positions[1]];
         Square endPoint = squares[positions[2]][positions[3]];
-        return new Move(playerColor, startPoint, endPoint);
+        Move move = new Move(playerColor, startPoint, endPoint);
+        if (string.length() == 6) {
+            move.setPromotion(string.charAt(5));
+        }
+        return move;
     }
 
     /**
@@ -115,6 +122,16 @@ public class Util
     public static String booleanToColorString( boolean bool )
     {
         return bool ? "black" : "white";
+    }
+
+    /** Localized position result from the perspective of the player to move. */
+    public static String statusMessage(int status, boolean colorToMove) {
+        java.util.ResourceBundle text = schach.game.Game.languagePack;
+        if (status == 3) return text.getString("draw");
+        if (status != 1 && status != 2) return "";
+        String color = booleanToColorString(status == 1 ? colorToMove : !colorToMove);
+        return text.getString("player") + " " + text.getString(color) + " "
+                + text.getString(status == 1 ? "check" : "checkmate");
     }
 
     /**
@@ -154,7 +171,11 @@ public class Util
         String color = piece.isColor() ? "Black" : "White";
         String className = piece.getClass().getSimpleName();
 
-        return new Image( "file:src/main/resources/images/" + color + className + ".png" );
+        return new Image(imageUrl(color + className + ".png"));
+    }
+
+    public static String imageUrl(String filename) {
+        return Util.class.getResource("/images/" + filename).toExternalForm();
     }
 
     /**

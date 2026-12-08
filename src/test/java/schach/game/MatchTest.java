@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import schach.pieces.King;
 import schach.pieces.Queen;
 
-import java.io.ByteArrayInputStream;
 import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -25,26 +24,14 @@ public class MatchTest {
 
     /**
      * Test method run() method
-     * @throws InterruptedException to sleep main Thread
      */
     @Test
-    public void testRun() throws InterruptedException {
+    public void testRun() {
         Game.useGUI = false;
         Game.currentMatch = new Match( new Player( false, true ), new Player( true, true ) );
-        System.setIn(new ByteArrayInputStream( "a2-a3\nb7-b5\na3-a4".getBytes() ) );
-        Game.currentMatch.getInput().setScanner( new Scanner(System.in) );
-        Thread runThread = new Thread( new Runnable() {
-            @Override
-            public void run() {
-                Game.currentMatch.run();
-            }
-        } );
-        runThread.start();
-        Thread.sleep( 5000 );
-        Game.currentMatch.active = false;
-        Thread.sleep( 1000 );
-        runThread.interrupt();
-        Thread.sleep( 2000 );
+        Game.currentMatch.getInput().setScanner(new Scanner("a2-a3\nb7-b5\na3-a4"));
+        Game.currentMatch.run();
+        assertEquals(3, Game.currentMatch.getHistory().size());
         assertEquals( "a3-a4", Game.currentMatch.getInput().getCurrentInput() );
     }
 
@@ -131,18 +118,6 @@ public class MatchTest {
         Board.BLACK_PIECES.add(kingS);
         assertTrue(match.isRemi());
 
-    }
-
-    /**
-     * Test method for checkEnPassanteSquare() method
-     */
-    @Test
-    public void testCheckEnPassanteSquare() {
-        Board.createBoard();
-        Board.enPassanteSquare = Board.SQUARES[0][5];
-        Match match = new Match(new Player(false, true), new Player(true, true));
-        match.checkEnPassanteSquare();
-        assertNull(Board.enPassanteSquare);
     }
 
     /**

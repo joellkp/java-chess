@@ -16,73 +16,56 @@ import java.util.TimerTask;
 /**
  * A Chessclock class which is usable in the GUI and console. This clock uses a task which runs each second to
  * decrease the duration by a second. It has two properties which can be used for custom listeners and event handler.
- * This class extends the Label class so in order to display the duration it requires to use the setText method to update
- * the node element.
+ * The graphical client binds a label lazily; console games use the clock without a JavaFX toolkit.
  *
  *
  * @author Gruppe 18
  * @author joell
  *
  */
-public class ChessClock extends Label
-{
+public class ChessClock {
+    private volatile boolean active;
+    private final BooleanProperty ended = new SimpleBooleanProperty(false);
+    private final StringProperty timeString = new SimpleStringProperty();
+    private volatile Duration duration;
+    private Timer timer;
+    private Label label;
 
-    private boolean active = false; // if true and task is currently running it will decrease the duration each second
-    private final BooleanProperty ended = new SimpleBooleanProperty( false ); // is true if duration reached 0
-    private final StringProperty timeString = new SimpleStringProperty( "00:00" ); // use durationToStringFormat to make the duration to the correct format
-    private Duration duration = Duration.ofSeconds( 30 );
-    private final Timer secondTimer = new Timer();
-    // Task which decreases the clock's duration by one second each second and stops the running match once a timer hits 0.
-    private final TimerTask secondTimerTask = new TimerTask()
-    {
-        @Override
-        public void run()
-        {
-            Platform.runLater(() ->
-            {
-                if ( active && duration.toSeconds() > 0 )
-                {
-                    ended.setValue( false );
-                    duration = duration.minusSeconds(1);
-                    if ( duration.toSeconds() == 0) { clockHitZero(); }
-                }
-                timeString.setValue( durationToStringFormat( duration ) );
-                setLabelText( timeString.getValue() );
-            } );
-        }
-    };
-
-    /**
-     * Simple constructor for a chessclock.
-     */
     public ChessClock() {
-        this.timeString.setValue( durationToStringFormat( this.duration ) );
-        this.setText( this.timeString.getValue() );
-        if ( Game.useGUI ) { this.addEventHandler( ScrollEvent.SCROLL, ChessClock::scrollClock ); }
+        this(0, 30);
     }
 
-    /**
-     * Constructor for a chessclock with a selected starttime.
-     *
-     * @param minutes the minutes amount of the duration
-     * @param seconds the seconds amount of the duration
-     */
-    public ChessClock( int minutes, int seconds )
-    {
-        duration = Duration.ofSeconds( 0 );
-        this.duration = this.duration.plusMinutes( minutes );
-        this.duration = this.duration.plusSeconds( seconds );
-        this.timeString.setValue( durationToStringFormat( this.duration ) );
-        this.setText( this.timeString.getValue() );
-        if ( Game.useGUI ) { this.addEventHandler( ScrollEvent.SCROLL, ChessClock::scrollClock ); }
+    public ChessClock(int minutes, int seconds) {
+        duration = Duration.ofMinutes(minutes).plusSeconds(seconds);
+        timeString.setValue(durationToStringFormat(duration));
     }
 
-    /**
-     * Starts the task. Needs to run() in order to decrease timer.
-     */
-    public void start()
-    {
-        this.secondTimer.scheduleAtFixedRate( this.secondTimerTask, 1000, 1000);
+    public Label getLabel() {
+        if (label == null) {
+            label = new Label();
+            label.textProperty().bind(timeString);
+            label.addEventHandler(ScrollEvent.SCROLL, this::scrollClock);
+        }
+        return label;
+    }
+
+    public void start() {
+        if (timer != null) return;
+        timer = new Timer("Chess clock", true);
+        boolean graphical = label != null;
+        timer.scheduleAtFixedRate(new TimerTask() {
+            @Override public void run() {
+                if (graphical) Platform.runLater(ChessClock.this::tick);
+                else tick();
+            }
+        }, 1000, 1000);
+    }
+
+    private void tick() {
+        if (!active || duration.isZero()) return;
+        duration = duration.minusSeconds(1);
+        timeString.setValue(durationToStringFormat(duration));
+        if (duration.isZero()) clockHitZero();
     }
 
     /**
@@ -107,7 +90,7 @@ public class ChessClock extends Label
     public void stop()
     {
         this.active = false;
-        this.secondTimer.cancel();
+        if (timer != null) timer.cancel();
     }
 
     /**
@@ -128,9 +111,9 @@ public class ChessClock extends Label
      *
      * @param event the scroll event
      */
-    public static void scrollClock( ScrollEvent event )
+    private void scrollClock( ScrollEvent event )
     {
-        ChessClock clock = ( ChessClock ) event.getSource();
+        ChessClock clock = this;
         if ( event.getDeltaY() > 0)
         {
             if ( clock.getDuration().toSecondsPart() >= 30 && clock.getDuration().toMinutesPart() < 60 )
@@ -154,17 +137,7 @@ public class ChessClock extends Label
                 clock.setSeconds(30);
             }
         }
-        clock.setText( durationToStringFormat( clock.getDuration() ) );
-    }
-
-    /**
-     * Method to set the label text for the GUI.
-     *
-     * @param string the label text
-     */
-    public void setLabelText( String string )
-    {
-        this.setText( string );
+        timeString.setValue(durationToStringFormat(duration));
     }
 
     /**
@@ -227,7 +200,7 @@ public class ChessClock extends Label
      */
     public String getTimeString()
     {
-        return timeString.get();
+        return durationToStringFormat(duration);
     }
 
     /**

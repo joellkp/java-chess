@@ -1,5 +1,6 @@
 package schach.view;
 
+import schach.Util;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -36,17 +37,17 @@ public class MainMenuView extends VBox
 
         Label lblSpace = new Label("");
 
-        ImageView imgLoad = new ImageView("file:src/main/resources/images/save.png");
+        ImageView imgLoad = new ImageView(Util.imageUrl("save.png"));
         imgLoad.setFitWidth(17);
         imgLoad.setFitHeight(20);
         loadGame.setGraphic(imgLoad);
 
-        ImageView imgSettings = new ImageView("file:src/main/resources/images/settings.png");
+        ImageView imgSettings = new ImageView(Util.imageUrl("settings.png"));
         imgSettings.setFitWidth(20);
         imgSettings.setFitHeight(20);
         settings.setGraphic(imgSettings);
 
-        ImageView imgNew = new ImageView("file:src/main/resources/images/BlackQueen.png");
+        ImageView imgNew = new ImageView(Util.imageUrl("BlackQueen.png"));
         imgNew.setFitWidth(20);
         imgNew.setFitHeight(20);
         newGame.setGraphic(imgNew);

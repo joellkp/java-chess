@@ -6,7 +6,6 @@ import schach.game.Game;
 import schach.game.Match;
 import schach.game.Player;
 
-import java.io.ByteArrayInputStream;
 import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -58,64 +57,32 @@ public class ConsoleInputTest {
      * Test method for commandHandler() method.
      */
     @Test
-    public void testCommandHandler() throws InterruptedException
+    public void testCommandHandler()
     {
-        System.setIn( new ByteArrayInputStream( "a2-a6\na2-a4\nundo 1".getBytes() ) );
-        Scanner testScanner = new Scanner( System.in );
-        Game.currentMatch = new Match( new Player( false, true ), new Player( true, true ) );
-        Game.currentMatch.getInput().setScanner( testScanner );
-        Thread runThread = new Thread( new Runnable() {
-            @Override
-            public void run() {
-                Game.currentMatch.run();
-            }
-        } );
-        runThread.start();
-        Thread.sleep(3000);
-        Game.currentMatch.active = false;
-        assertFalse( Game.currentMatch.getRedoableMoves().isEmpty() );
+        Game.currentMatch = new Match(new Player(false, true), new Player(true, true));
+        Game.currentMatch.getInput().setScanner(new Scanner("a2-a6\na2-a4\nundo 1"));
+        Game.currentMatch.run();
+        assertEquals(1, Game.currentMatch.getRedoableMoves().size());
+        assertTrue(Game.currentMatch.getHistory().isEmpty());
     }
 
-
-    /**
-     * Test method for matchStart() method
-     */
     @Test
-    public void testHumanMatchStart() throws InterruptedException
-    {
-        ConsoleInput input = new ConsoleInput();
-        System.setIn( new ByteArrayInputStream( "1\nn".getBytes() ) );
-        Scanner testScanner = new Scanner( System.in );
-        input.setScanner( testScanner );
-        Thread runThread = new Thread( new Runnable() {
-            @Override
-            public void run() {
-                input.matchStart();
-            }
-        } );
-        runThread.start();
-        Thread.sleep(3000);
-        assertTrue( Game.currentMatch.active );
+    public void twoHumanPlayersCanStartAndPlayFromTheSameInputStream() {
+        ConsoleInput menu = new ConsoleInput();
+        menu.setScanner(new Scanner("1\nn\ne2-e4\ne7-e5"));
+        menu.matchStart();
+        assertTrue(Game.currentMatch.getPlayerOne().isHuman());
+        assertTrue(Game.currentMatch.getPlayerTwo().isHuman());
+        assertEquals(2, Game.currentMatch.getHistory().size());
     }
 
-    /**
-     * Test method for computerMatchStart() method
-     */
     @Test
-    public void testAIMatchStart() throws InterruptedException
-    {
-        ConsoleInput input = new ConsoleInput();
-        System.setIn( new ByteArrayInputStream( "2\n2\nn".getBytes() ) );
-        input.setScanner( new Scanner( System.in ) );
-        Thread runThread = new Thread( new Runnable() {
-            @Override
-            public void run() {
-                input.matchStart();
-            }
-        } );
-        runThread.start();
-        Thread.sleep(3000);
-        assertTrue( Game.currentMatch.active );
+    public void computerCanOpenForWhite() {
+        ConsoleInput menu = new ConsoleInput();
+        menu.setScanner(new Scanner("2\n2\nn"));
+        menu.matchStart();
+        assertTrue(Game.currentMatch.getPlayerOne().isHuman());
+        assertFalse(Game.currentMatch.getPlayerTwo().isHuman());
+        assertEquals(1, Game.currentMatch.getHistory().size());
     }
-
 }

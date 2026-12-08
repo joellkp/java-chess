@@ -3,7 +3,7 @@ package schach.controller;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.scene.Scene;
-import javafx.scene.image.ImageView;
+
 import javafx.stage.FileChooser;
 import schach.game.GUIMatchModel;
 import schach.game.SaveGame;
@@ -44,9 +44,14 @@ public class MainMenuController
                 File file = fileChooser.showOpenDialog(scene.getWindow());
                 if (file != null)
                 {
+                    try {
+                        SaveGame.load(file.toPath());
+                    } catch (java.io.IOException e) {
+                        new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.ERROR, e.getMessage()).showAndWait();
+                        return;
+                    }
                     BoardView bView = new BoardView();
-                    new BoardController( mainMenuView, settingsView, bView, scene );
-                    SaveGame.load( file.getName() );
+                    new BoardController(mainMenuView, settingsView, bView, scene);
                     new GUIMatchModel().runWithGUI( scene, bView );
                 }
             }

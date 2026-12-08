@@ -39,13 +39,12 @@ public class Game
             }
             if ( currentMatch.getPlayerTwo() != null && currentMatch.getPlayerTwo().getChessClock() != null )
             {
-                currentMatch.getPlayerOne().getChessClock().stop();
+                currentMatch.getPlayerTwo().getChessClock().stop();
             }
             currentMatch = null;
         }
         useClocks = false;
         Board.reset();
-        Move.enPassanteSquareSimulation = null;
         Piece.move = null;
         Piece.squares = null;
     }

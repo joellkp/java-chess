@@ -1,5 +1,6 @@
 package schach.view;
 
+import schach.Util;
 import javafx.collections.FXCollections;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
@@ -60,12 +61,12 @@ public class SettingsView extends GridPane
         this.add( btnGame, 2,8 );
         this.add( btnBack, 0, 8 );
 
-        ImageView imgBack = new ImageView("file:src/main/resources/images/home.png");
+        ImageView imgBack = new ImageView(Util.imageUrl("home.png"));
         imgBack.setFitWidth(20);
         imgBack.setFitHeight(20);
         btnBack.setGraphic(imgBack);
 
-        ImageView imgHome = new ImageView("file:src/main/resources/images/back.png");
+        ImageView imgHome = new ImageView(Util.imageUrl("back.png"));
         imgHome.setFitWidth(20);
         imgHome.setFitHeight(15);
         btnGame.setGraphic(imgHome);

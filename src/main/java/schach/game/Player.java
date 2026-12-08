@@ -76,7 +76,7 @@ public class Player
             List<Move> aList = new ArrayList<>();
             priorityLists.add( aList );
         }
-        for ( Move m : moves ) { priorityLists.get( m.getPriority(this) ).add( m ); }
+        for ( Move m : moves ) { priorityLists.get(Math.max(0, Math.min(priorityLists.size() - 1, m.getPriority(this)))).add( m ); }
 
         return priorityLists;
     }

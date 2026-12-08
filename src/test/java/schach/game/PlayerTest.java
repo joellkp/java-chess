@@ -24,11 +24,15 @@ public class PlayerTest {
     @Test
     public void testGetThreatenedNotProtectedPieces() {
         Board.createBoard();
-        Player player = new Player(true,true);
-        Pawn pawn = new Pawn(Board.SQUARES[5][5],false);
-        Board.SQUARES[5][5].setPiece(pawn);
-        assertSame(player.getThreatenedNoProtectedPieces(Board.SQUARES).get(0), Board.SQUARES[6][6].getPiece());
-        assertNotSame(player.getThreatenedNoProtectedPieces(Board.SQUARES).get(1), Board.SQUARES[1][1].getPiece());
+        Player black = new Player(true, true);
+        Square pawnSquare = Board.SQUARES[3][4];
+        pawnSquare.setPiece(new Pawn(pawnSquare, true));
+        Square attacker = Board.SQUARES[2][3];
+        attacker.setPiece(new Pawn(attacker, false));
+        assertTrue(black.getThreatenedNoProtectedPieces(Board.SQUARES).contains(pawnSquare.getPiece()));
+        Square defender = Board.SQUARES[4][5];
+        defender.setPiece(new Pawn(defender, true));
+        assertFalse(black.getThreatenedNoProtectedPieces(Board.SQUARES).contains(pawnSquare.getPiece()));
     }
 
     /**
@@ -78,25 +82,15 @@ public class PlayerTest {
 
     }
 
-    /**
-     * Tests the AI by playing against itself
-     * @throws InterruptedException to sleep the main thread
-     */
     @Test
-    public void testAI() throws InterruptedException {
-        Game.useGUI = false;
-        Game.currentMatch = new Match(new Player(false, false), new Player(true, false));
-        Thread runThread = new Thread(new Runnable() {
-            @Override
-            public void run() {
-                Game.currentMatch.run();
-            }
-        });
-        runThread.start();
-        Thread.sleep(300);
-        new SaveGame( Game.currentMatch );
-        runThread.interrupt();
-        Thread.sleep(300);
-        assertTrue(Game.currentMatch.getHistory().size() > 20 || !Game.currentMatch.active);
+    public void computerChoosesALegalMoveForEachColor() {
+        Match match = new Match(new Player(false, false), new Player(true, false));
+        Game.currentMatch = match;
+        for (int ply = 0; ply < 2; ply++) {
+            match.getTurn().makeMove();
+            assertEquals(ply + 1, match.getHistory().size());
+            assertEquals(match.getTurn().isColor(), match.getHistory().get(ply).isPlayerColor());
+            match.swapTurn();
+        }
     }
 }

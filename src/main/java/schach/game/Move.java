@@ -1,6 +1,6 @@
 package schach.game;
 
-import schach.pieces.Pawn;
+import schach.pieces.King;
 import schach.pieces.Piece;
 import schach.pieces.Rook;
 import schach.pieces.Queen;
@@ -22,7 +22,9 @@ public class Move
 {
 
     public Board simulationBoard = new Board();
-    public static Square enPassanteSquareSimulation;
+    private Square previousEnPassant;
+    private Piece originalPawn;
+    private char promotion = 'Q';
     private final boolean playerColor;
     private final Square startPoint;
     private final Square endPoint;
@@ -52,6 +54,8 @@ public class Move
     public Move( Move m )
     {
         this.playerColor = m.playerColor;
+        this.type = m.type;
+        this.promotion = m.promotion;
         this.startPoint = new Square( m.startPoint.getX(), m.startPoint.getY() );
         this.startPoint.setPiece( m.startPoint.getPiece().createCopy(this.startPoint, m.startPoint.getPiece().isColor()) );
         this.endPoint = new Square( m.endPoint.getX(), m.endPoint.getY() );
@@ -68,27 +72,26 @@ public class Move
      */
     public boolean isAllowed( Square[][] squares, boolean useIsCheck )
     {
+        Move previousMove = Piece.move;
+        Square[][] previousBoard = Piece.squares;
         Piece.move = this;
-        Square[][] sq = squares;
-        Square[][] oSquares = Piece.squares;
-        Piece.squares = sq;
-        try
-        {
-            if ( !startPoint.isEmpty()
-                    && startPoint.getPiece().isColor() == playerColor
-                    && (!endPoint.isEmpty() && endPoint.getPiece().isColor() != playerColor) ^ endPoint.isEmpty()
-                    && startPoint.getPiece().validMove() )
-            {
-                if ( useIsCheck ) { simulationBoard.createBoardCopy(); }
-                return !useIsCheck || !isCheckAfter();
+        Piece.squares = squares;
+        try {
+            type = 0;
+            if (startPoint.isEmpty() || startPoint.getPiece().isColor() != playerColor
+                    || (!endPoint.isEmpty() && (endPoint.getPiece().isColor() == playerColor
+                    || endPoint.getPiece() instanceof King))
+                    || !startPoint.getPiece().validMove()) {
+                return false;
             }
-            else { return false; }
-        }
-        catch (Throwable ignored) { return false; }
-        finally
-        {
-            Piece.squares = oSquares;
-            toBeBeatenPiece = null;
+            if (!useIsCheck) {
+                return true;
+            }
+            simulationBoard.createBoardCopy(squares);
+            return !isCheckAfter();
+        } finally {
+            Piece.move = previousMove;
+            Piece.squares = previousBoard;
         }
     }
 
@@ -99,23 +102,18 @@ public class Move
      */
     public boolean isCheckAfter()
     {
-        // create a copy of the Move
-        Move m = new Move( this );
+        Square[][] copy = simulationBoard.getSquaresCopy();
+        onBoard(copy).execute(copy);
+        Piece king = Board.getKing(playerColor, copy);
+        return king.getSquare().isThreatened(copy, !playerColor, false);
+    }
 
-        // overwrite squares of the copied board with the start and endpoint of the copied move
-        simulationBoard.getSquaresCopy()[m.startPoint.getX()][m.startPoint.getY()] = m.startPoint;
-        simulationBoard.getSquaresCopy()[m.endPoint.getX()][m.endPoint.getY()] = m.endPoint;
-
-        // execute the copied move on the copied board
-        m.execute( simulationBoard.getSquaresCopy() );
-
-        // check and return if the player's king is threatened after
-        Piece king = Board.getKing( playerColor, simulationBoard.getSquaresCopy() );
-        List<Piece> opponentPieces = new ArrayList<>();
-        Board.addPieces( simulationBoard.getSquaresCopy(), opponentPieces, !playerColor );
-        
-        return simulationBoard.getSquaresCopy()[king.getSquare().getX()][king.getSquare().getY()]
-                .isThreatened( simulationBoard.getSquaresCopy(), opponentPieces, false );
+    private Move onBoard(Square[][] board) {
+        Move copy = new Move(playerColor, board[startPoint.getX()][startPoint.getY()],
+                board[endPoint.getX()][endPoint.getY()]);
+        copy.type = type;
+        copy.promotion = promotion;
+        return copy;
     }
 
     /**
@@ -125,22 +123,25 @@ public class Move
      */
     public void execute( Square[][] squares )
     {
-        if ( !endPoint.isEmpty() ) { toBeBeatenPiece = endPoint.getPiece(); }
+        toBeBeatenPiece = endPoint.getPiece();
+        pieceMovedFirstTime = !startPoint.getPiece().hasMoved();
+        if (squares == Board.SQUARES) {
+            previousEnPassant = Board.enPassanteSquare;
+        }
 
         if ( type == 3 || type == 4 ) { executeRochade( squares ); }
         else if ( type == 1 ) { executeEnPassante( squares ); }
         else if ( type == 2 ) { executePawnTrans( squares ); }
-        else if ( type == 5 ) { Board.enPassanteSquare = new Square( startPoint.getX(), startPoint.getY() + (startPoint.getPiece().isColor() ? -1 : +1 ) ); }
+        if (squares == Board.SQUARES) {
+            Board.enPassanteSquare = type == 5
+                    ? squares[startPoint.getX()][(startPoint.getY() + endPoint.getY()) / 2] : null;
+        }
 
         // execution of every move: swap the state of the starting point with ending point
         startPoint.getPiece().setSquare( endPoint );
         endPoint.setPiece( startPoint.getPiece() );
         endPoint.setEmpty( false );
-        if ( !endPoint.getPiece().hasMoved() )
-        {
-            pieceMovedFirstTime = true;
-            endPoint.getPiece().setMoved( true );
-        }
+        endPoint.getPiece().setMoved(true);
         startPoint.removePiece();
     }
 
@@ -164,9 +165,9 @@ public class Move
      */
     public void executeEnPassante( Square[][] squares )
     {
-        toBeBeatenPiece = squares[Board.enPassanteSquare.getX()][Board.enPassanteSquare.getY() + (!playerColor? -1 : +1)].getPiece();
-        squares[Board.enPassanteSquare.getX()][Board.enPassanteSquare.getY() + (!playerColor? -1 : +1)]
-                .removePiece();
+        Square captured = squares[endPoint.getX()][startPoint.getY()];
+        toBeBeatenPiece = captured.getPiece();
+        captured.removePiece();
     }
 
     /**
@@ -176,35 +177,29 @@ public class Move
      */
     public void executePawnTrans( Square[][] squares )
     {
-        Piece piece = startPoint.getPiece();
-        String input = Game.currentMatch.getInput().getCurrentInput();
-        if ( !Game.useGUI )
-        {
-            if ( input.length() == 5 ) { piece = new Queen( startPoint, playerColor ); }
-            else
-            {
-                switch( input.charAt(5) )
-                {
-                    case 'Q':
-                        piece = new Queen( startPoint, playerColor );
-                        break;
-                    case 'R':
-                        piece = new Rook( startPoint, playerColor );
-                        break;
-                    case 'K':
-                        piece = new Knight( startPoint, playerColor );
-                        break;
-                    case 'B':
-                        piece = new Bishop( startPoint, playerColor );
-                        break;
-                }
-            }
+        originalPawn = startPoint.getPiece();
+        Piece piece;
+        switch (promotion) {
+            case 'R': piece = new Rook(startPoint, playerColor); break;
+            case 'B': piece = new Bishop(startPoint, playerColor); break;
+            case 'K': piece = new Knight(startPoint, playerColor); break;
+            default: piece = new Queen(startPoint, playerColor);
         }
-        else { piece = new Queen( startPoint, playerColor ); }
+        if (squares == Board.SQUARES) {
+            Board.replacePiece(originalPawn, piece);
+        }
+        startPoint.setPiece(piece);
+    }
 
-        if ( Board.SQUARES == squares ) { Board.replacePiece( startPoint.getPiece(), piece ); }
+    public char getPromotion() {
+        return promotion;
+    }
 
-        startPoint.setPiece( piece );
+    public void setPromotion(char promotion) {
+        if ("QRBK".indexOf(promotion) < 0) {
+            throw new IllegalArgumentException("Invalid promotion piece");
+        }
+        this.promotion = promotion;
     }
 
     /**
@@ -214,52 +209,36 @@ public class Move
      */
     public void undo( Square[][] squares )
     {
-        if ( type > 0 ) { undoForType( squares ); }
-
-        // creating a new Move but swap endPoint and startPoint and executes the move
-        new Move( playerColor, endPoint, startPoint ).execute( squares );
-        // if the piece moved for the first time in this move, undo setMoved
-        if ( pieceMovedFirstTime ) { startPoint.getPiece().setMoved( false ); }
-
-        // if another piece was beaten by this move, undo the beating process
-        if ( toBeBeatenPiece != null )
-        {
-            endPoint.setPiece( toBeBeatenPiece );
-            // if squares are the Board squares, undo the list placings
-            if ( Board.SQUARES == squares )
-            {
-                Board.BEATEN_PIECES.remove( toBeBeatenPiece );
-
-                if ( toBeBeatenPiece.isColor() ) { Board.BLACK_PIECES.add( toBeBeatenPiece ); }
-                else { Board.WHITE_PIECES.add( toBeBeatenPiece ); }
+        Piece moved = endPoint.getPiece();
+        if (type == 2) {
+            if (squares == Board.SQUARES) {
+                Board.replacePiece(moved, originalPawn);
+            }
+            moved = originalPawn;
+        }
+        endPoint.removePiece();
+        moved.setSquare(startPoint);
+        moved.setMoved(!pieceMovedFirstTime);
+        startPoint.setPiece(moved);
+        if (type == 3 || type == 4) {
+            Square rookFrom = squares[type == 3 ? 3 : 5][startPoint.getY()];
+            Square rookHome = squares[type == 3 ? 0 : 7][startPoint.getY()];
+            Piece rook = rookFrom.getPiece();
+            rookFrom.removePiece();
+            rook.setSquare(rookHome);
+            rook.setMoved(false);
+            rookHome.setPiece(rook);
+        }
+        if (toBeBeatenPiece != null) {
+            Square restored = type == 1 ? squares[endPoint.getX()][startPoint.getY()] : endPoint;
+            restored.setPiece(toBeBeatenPiece);
+            if (squares == Board.SQUARES) {
+                Board.BEATEN_PIECES.remove(toBeBeatenPiece);
+                (toBeBeatenPiece.isColor() ? Board.BLACK_PIECES : Board.WHITE_PIECES).add(toBeBeatenPiece);
             }
         }
-    }
-
-    /**
-     * Undo method to undo move for a certain type
-     *
-     * @param squares the squares the move is undone
-     */
-    public void undoForType( Square[][] squares )
-    {
-        // Need to do certain steps corresponding to the type of the move
-        switch ( type )
-        {
-            case 1:
-                squares[Board.enPassanteSquare.getX()][Board.enPassanteSquare.getY() + (!playerColor? -1 : +1)]
-                        .setPiece( toBeBeatenPiece );
-                break;
-            case 2:
-                Piece pawn = new Pawn( endPoint, playerColor );
-                endPoint.setPiece( pawn );
-                break;
-            case 3:
-                new Move( playerColor, squares[3][startPoint.getY()], squares[0][startPoint.getY()] ).execute( squares );
-                break;
-            case 4:
-                new Move( playerColor, squares[5][startPoint.getY()], squares[7][startPoint.getY()] ).execute( squares );
-                break;
+        if (squares == Board.SQUARES) {
+            Board.enPassanteSquare = previousEnPassant;
         }
     }
 
@@ -272,7 +251,6 @@ public class Move
     public int getPriority( Player AI )
     {
         simulationBoard.createBoardCopy();
-        Move m = new Move( this );
         int priority = 5;
 
         if ( endPoint.isThreatened( Board.SQUARES, !playerColor, false ) ) { priority++; }
@@ -285,7 +263,7 @@ public class Move
 
         if ( startPoint.isThreatened( Board.SQUARES, !playerColor, false ) ) { priority -= startPoint.getPiece().getValue(); }
 
-        priority += m.determinePriorityAfterExecution(AI);
+        priority += determinePriorityAfterExecution(AI);
 
         return priority;
     }
@@ -299,12 +277,11 @@ public class Move
     public int determinePriorityAfterExecution( Player AI )
     {
         int priority = 9;
-        Move m = new Move( this );
         simulationBoard.createBoardCopy();
         Square[][] squares = simulationBoard.getSquaresCopy();
         int amountThreatPiecesBefore = AI.getThreatenedNoProtectedPieces(squares).size();
 
-        m.execute(squares);
+        onBoard(squares).execute(squares);
         int amountThreatPiecesAfter = AI.getThreatenedNoProtectedPieces(squares).size();
 
         if ( amountThreatPiecesBefore > amountThreatPiecesAfter ) { priority--; }

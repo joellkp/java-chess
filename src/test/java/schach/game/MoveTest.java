@@ -89,43 +89,15 @@ public class MoveTest {
     @Test
     public void testExecutePawnTrans() {
         Game.currentMatch = new Match(new Player(false, true), new Player(true, true));
-        ConsoleInput input = Game.currentMatch.getInput();
-        Board.createBoard();
-        Square startPoint = new Square(1,1);
-        Pawn pawn = new Pawn(startPoint, false);
-        startPoint.setPiece(pawn);
-        Square endPoint = new Square(1,2);
-        input.setCurrentInput("a1-a2");
-        Move move = new Move(false, startPoint, endPoint);
-        move.executePawnTrans(Board.SQUARES);
-        Square queenPosition = new Square(4,4);
-        Queen queen = new Queen(queenPosition,false);
-        assertEquals(startPoint.getPiece().getClass(), queen.getClass());
-        input.setCurrentInput("a1-a2Q");
-        Move move2 = new Move(false, startPoint, endPoint);
-        move2.executePawnTrans(Board.SQUARES);
-        Square queenPosition2 = new Square(4,4);
-        Queen queen2 = new Queen(queenPosition2,false);
-        assertEquals(startPoint.getPiece().getClass(), queen2.getClass());
-        input.setCurrentInput("a1-a2R");
-        Move move3 = new Move(false, startPoint, endPoint);
-        move3.executePawnTrans(Board.SQUARES);
-        Square queenPosition3 = new Square(4,4);
-        Rook rook = new Rook(queenPosition3,false);
-        assertEquals(startPoint.getPiece().getClass(), rook.getClass());
-        input.setCurrentInput("a1-a2K");
-        Move move4 = new Move(false, startPoint, endPoint);
-        move4.executePawnTrans(Board.SQUARES);
-        Square queenPosition4 = new Square(4,4);
-        Knight knight = new Knight(queenPosition4,false);
-        assertEquals(startPoint.getPiece().getClass(), knight.getClass());
-        input.setCurrentInput("a1-a2B");
-        Move move5 = new Move(false, startPoint, endPoint);
-        move5.executePawnTrans(Board.SQUARES);
-        Square queenPosition5 = new Square(4,4);
-        Bishop bishop = new Bishop(queenPosition5,false);
-        assertEquals(startPoint.getPiece().getClass(), bishop.getClass());
-        input.setCurrentInput(null);
+        for (char choice : "QRBK".toCharArray()) {
+            Square start = Board.SQUARES[1][1];
+            Move move = new Move(false, start, Board.SQUARES[1][2]);
+            move.setPromotion(choice);
+            move.executePawnTrans(Board.SQUARES);
+            Class<?> expected = choice == 'R' ? Rook.class : choice == 'B' ? Bishop.class
+                    : choice == 'K' ? Knight.class : Queen.class;
+            assertEquals(expected, start.getPiece().getClass());
+        }
     }
 
     /**
