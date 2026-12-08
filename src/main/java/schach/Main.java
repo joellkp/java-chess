@@ -34,7 +34,7 @@ public class Main
                 Game.currentMatch = new Match(
                         new Player( Util.WHITE, true ),
                         new Player( Util.BLACK, true ) );
-                Game.currentMatch.run();
+                Game.currentMatch.getInput().play(Game.currentMatch);
                 return;
             }
         }

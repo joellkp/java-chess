@@ -34,6 +34,7 @@ public class ConsoleInput
     private Scanner scanner = new Scanner( System.in );
     // static field for current Input
     private String currentInput = "";
+    private boolean returnToMenu;
     // Command List
     public static Map<String, Command> commands = new HashMap<>();
     public static final List<Character> charList = new ArrayList<>();
@@ -59,6 +60,37 @@ public class ConsoleInput
      */
     public void matchStart()
     {
+        play(null);
+    }
+
+    /** Reuse one input stream across games, including a return from the simple console mode. */
+    public void play(Match first) {
+        Match next = first;
+        while (true) {
+            if (next == null) {
+                try {
+                    chooseMatch();
+                } catch (java.util.NoSuchElementException eof) {
+                    if (scanner.hasNextLine()) throw eof;
+                    Game.reset();
+                    return;
+                }
+                next = Game.currentMatch;
+            }
+            next.getInput().setScanner(scanner);
+            next.run();
+            if (!next.getInput().returnToMenu) return;
+            Game.reset();
+            next = null;
+        }
+    }
+
+    public void endMatch() {
+        returnToMenu = true;
+        Game.currentMatch.close();
+    }
+
+    private void chooseMatch() {
         System.out.println( Game.languagePack.getString( "chooseMode" ) + "\n"
                 + Game.languagePack.getString( "chooseModeOne" ) + "\n"
                 + Game.languagePack.getString( "chooseModeTwo" ) + "\n"
@@ -96,8 +128,6 @@ public class ConsoleInput
         }
 
         this.currentInput = null;
-        Game.currentMatch.getInput().setScanner(scanner);
-        Game.currentMatch.run();
     }
 
     /**

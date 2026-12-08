@@ -77,6 +77,20 @@ public class ConsoleInputTest {
     }
 
     @Test
+    public void endReturnsToTheSameMenuAndConsumesEofSafely() {
+        Game.useGUI = false;
+        ConsoleInput menu = new ConsoleInput();
+        menu.setScanner(new Scanner("1\ny\n00:30\n00:30\ne2-e4\nend\n1\nn\ng2-g4"));
+        menu.matchStart();
+        assertNotNull(Game.currentMatch);
+        assertEquals(1, Game.currentMatch.getHistory().size());
+        assertEquals("g2-g4", schach.Util.moveToInput(Game.currentMatch.getHistory().get(0)));
+        menu.setScanner(new Scanner("1\nn\ne2-e4\nend"));
+        menu.matchStart();
+        assertNull(Game.currentMatch);
+    }
+
+    @Test
     public void computerCanOpenForWhite() {
         ConsoleInput menu = new ConsoleInput();
         menu.setScanner(new Scanner("2\n2\nn"));

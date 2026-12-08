@@ -1,7 +1,6 @@
 package schach.view;
 
 import schach.Util;
-import schach.controller.ConsoleInput;
 
 import schach.game.Board;
 import schach.game.Game;
@@ -226,8 +225,7 @@ public class ConsoleDisplay
      */
     public static void end()
     {
-        Game.reset();
-        new ConsoleInput().matchStart();
+        Game.currentMatch.getInput().endMatch();
     }
 
     /**
