@@ -173,20 +173,19 @@ public class ConsoleInput
     /**
      * Waits for input when the game is running.
      */
-    public void awaitInput()
-    {
-        do
-        {
+    public boolean awaitInput() {
+        while (Game.currentMatch.isActive() && Game.currentMatch.getTurn().isHuman()) {
             if (!scanner.hasNextLine()) {
-                Game.currentMatch.active = false;
-                return;
+                Game.currentMatch.close();
+                return false;
             }
             currentInput = scanner.nextLine();
-            if ( !Game.currentMatch.active ) { return; }
+            if (!Game.currentMatch.isActive()) return false;
+            if (!isEmptyInput() && isValidInput() && commandHandler()) return true;
         }
-        while ( isEmptyInput() || !isValidInput() || !commandHandler() || !Game.currentMatch.active );
+        // Undo or redo may have handed the turn back to the computer.
+        return false;
     }
-
 
     /**
      * Processes all input commands.

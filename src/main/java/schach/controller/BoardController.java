@@ -9,10 +9,10 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 
 import schach.game.Game;
+import schach.game.Match;
 import schach.game.Move;
 import schach.game.SaveGame;
 import schach.game.Square;
-import schach.game.ChessClock;
 import schach.game.GUIMatchModel;
 import schach.game.Board;
 
@@ -74,61 +74,20 @@ public class BoardController
 
         boardView.getPauseClock().setOnAction( event ->
         {
-            ChessClock one = Game.currentMatch.getPlayerOne().getChessClock();
-            ChessClock two = Game.currentMatch.getPlayerTwo().getChessClock();
-            Button button = ( Button ) event.getSource();
-
-            if ( one.isActive() || two.isActive())
-            {
-                Game.currentMatch.getPlayerOne().getChessClock().pause();
-                Game.currentMatch.getPlayerTwo().getChessClock().pause();
-                Game.currentMatch.active = false;
-
-                ImageView cont = new ImageView(Util.imageUrl("continue.png"));
-                cont.setFitWidth(20);
-                cont.setFitHeight(20);
-                button.setGraphic(cont);
-            }
-            else
-            {
-                if ( Game.currentMatch.getTurn() == Game.currentMatch.getPlayerOne() ) { one.run(); }
-                else { two.run(); }
-
-                Game.currentMatch.active = true;
-                ImageView pause = new ImageView(Util.imageUrl("pause.png"));
-                pause.setFitWidth(20);
-                pause.setFitHeight(20);
-                button.setGraphic(pause);
-            }
+            if (Game.currentMatch.isFinished()) return;
+            Game.currentMatch.togglePause();
+            GUIMatchModel.swapClock();
+            String icon = Game.currentMatch.isPaused() ? "continue.png" : "pause.png";
+            ImageView image = new ImageView(Util.imageUrl(icon));
+            image.setFitWidth(20);
+            image.setFitHeight(20);
+            boardView.getPauseClock().setGraphic(image);
             boardView.redrawBoard();
         } );
 
         clearSelection();
-        boardView.getUndo().setOnAction( event ->
-        {
-            try
-            {
-                Move move = Game.currentMatch.getHistory().get( Game.currentMatch.getHistory().size() - 1);
-                if ( ( Game.currentMatch.getPlayerOne().isColor() == move.isPlayerColor()
-                        ? Game.currentMatch.getPlayerOne() : Game.currentMatch.getPlayerTwo() ).isHuman() )
-                {
-                    GUIMatchModel.undoMoveInGUI( move, boardView );
-                    boardView.redrawBoard();
-                }
-            }
-            catch ( Exception ignored ) { }
-        } );
-
-        boardView.getRedo().setOnAction( event ->
-        {
-            try
-            {
-                Move move = Game.currentMatch.getRedoableMoves().get( Game.currentMatch.getRedoableMoves().size() - 1);
-                GUIMatchModel.redoMoveInGUI( move, boardView );
-                boardView.redrawBoard();
-            }
-            catch ( Exception ignored ) { }
-        } );
+        boardView.getUndo().setOnAction(event -> navigateHistory(boardView, true, null));
+        boardView.getRedo().setOnAction(event -> navigateHistory(boardView, false, null));
     }
 
     /**
@@ -142,7 +101,7 @@ public class BoardController
         BoardView boardView = ( BoardView ) button.getParent().getParent();
         Square selected = Board.SQUARES[Integer.parseInt(button.getId().split(" ")[0])][Integer.parseInt(button.getId().split(" ")[1])];
 
-        if (!Game.currentMatch.active || !Game.currentMatch.getTurn().isHuman()) return;
+        if (!Game.currentMatch.isActive() || !Game.currentMatch.getTurn().isHuman()) return;
         if ( selectedSquare == null && !selected.isEmpty() && selected.getPiece().isColor() == Game.currentMatch.getTurn().isColor()
                 && selected.getPiece().getMovableFields(Board.SQUARES).size() > 0 )
         {
@@ -181,7 +140,7 @@ public class BoardController
         BoardController.selectedSquare = null;
         boardView.update( currentMove );
         Game.currentMatch.afterMove( Game.useGUI );
-        if ( Game.currentMatch.active && !Game.currentMatch.getTurn().isHuman() )
+        if ( Game.currentMatch.isActive() && !Game.currentMatch.getTurn().isHuman() )
         {
             currentMove = Game.currentMatch.getHistory().get( Game.currentMatch.getHistory().size() - 1 );
             boardView.update( currentMove );
@@ -207,25 +166,34 @@ public class BoardController
         ListView<Move> history = (ListView) event.getSource();
         BoardView boardView = (BoardView) history.getParent();
         Move move = history.getSelectionModel().getSelectedItem();
-        boolean undo = Game.currentMatch.getHistory().contains( move );
+        if (move == null || Game.currentMatch.isPaused() || Game.currentMatch.getTimedOutPlayer() != null) return;
+        navigateHistory(boardView, Game.currentMatch.getHistory().contains(move), move);
+    }
 
-        if ( undo && !(Game.currentMatch.getPlayerOne().isColor() == move.isPlayerColor()
-            ? Game.currentMatch.getPlayerOne() : Game.currentMatch.getPlayerTwo()).isHuman() )
-        {
-            return;
+    /** In a computer game the board returns to a human decision, including the recorded reply. */
+    private static void navigateHistory(BoardView view, boolean undo, Move selected) {
+        Match match = Game.currentMatch;
+        if (match.isPaused() || match.getTimedOutPlayer() != null) return;
+        List<Move> moves = undo ? match.getHistory() : match.getRedoableMoves();
+        int index = selected == null ? moves.size() - 1 : moves.indexOf(selected);
+        if (index < 0) return;
+        if (undo) {
+            while (index >= 0 && !isHumanMove(match, moves.get(index))) index--;
+            if (index < 0) return;
         }
-
-        List<Move> moveList = undo ? Game.currentMatch.getHistory() : Game.currentMatch.getRedoableMoves();
-
-        for ( int i = moveList.size() - 1; i >= 0; i-- )
-        {
-            Move m = moveList.get( i );
-            if ( undo ) { GUIMatchModel.undoMoveInGUI( m, boardView ); }
-            else { GUIMatchModel.redoMoveInGUI( m, boardView ); }
-
-            if ( move.equals( m )) { break; }
+        while (moves.size() > index) {
+            Move move = moves.get(moves.size() - 1);
+            if (undo) GUIMatchModel.undoMoveInGUI(move, view);
+            else GUIMatchModel.redoMoveInGUI(move, view);
         }
+        if (!undo && match.isActive() && !match.getTurn().isHuman() && !moves.isEmpty()) {
+            GUIMatchModel.redoMoveInGUI(moves.get(moves.size() - 1), view);
+        }
+        view.redrawBoard();
+    }
 
-        boardView.redrawBoard();
+    private static boolean isHumanMove(Match match, Move move) {
+        return (move.isPlayerColor() == match.getPlayerOne().isColor()
+                ? match.getPlayerOne() : match.getPlayerTwo()).isHuman();
     }
 }

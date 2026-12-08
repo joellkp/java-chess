@@ -140,17 +140,17 @@ public class ChessRulesTest {
         Match game = start();
         for (String m : new String[]{"f2-f3", "e7-e5", "g2-g4", "d8-h4"}) play(game, m);
         game.updateStatusForTurn();
-        assertFalse(game.active);
+        assertFalse(game.isActive());
         game.undoLastMove();
-        assertTrue(game.active);
+        assertTrue(game.isActive());
         assertEquals(0, game.getStatus());
         Path resumed = temp.resolve("resumed.savegame");
         SaveGame.save(game, resumed);
         game.redoLastMove();
-        assertFalse(game.active);
+        assertFalse(game.isActive());
         assertEquals(2, game.getStatus());
         SaveGame.load(resumed);
-        assertTrue(Game.currentMatch.active);
+        assertTrue(Game.currentMatch.isActive());
         assertTrue(legal(Game.currentMatch, "d8-h4"));
     }
 
@@ -166,6 +166,45 @@ public class ChessRulesTest {
         assertFalse(next.moveHandler(new Move(false, previous, Board.SQUARES[4][3]), false));
         assertTrue(Board.SQUARES[4][3].isEmpty());
         assertTrue(Board.SQUARES[4][1].getPiece() instanceof Pawn);
+    }
+
+    @Test public void consoleUndoHandsTheComputerItsOwnTurnBack() {
+        Game.useGUI = false;
+        Match match = new Match(new Player(false, true), new Player(true, false));
+        Game.currentMatch = match;
+        match.getInput().setScanner(new java.util.Scanner("e2-e4\nundo 1\na2-a3"));
+        match.run();
+        assertEquals(4, match.getHistory().size());
+        assertEquals("a2-a3", Util.moveToInput(match.getHistory().get(2)));
+        for (int i = 0; i < 4; i++) {
+            assertEquals(i % 2 == 1, match.getHistory().get(i).isPlayerColor());
+        }
+    }
+
+    @Test public void expiredConsoleSaveDoesNotStartATimerOrAcceptInput() throws IOException {
+        Game.useGUI = false;
+        Path path = temp.resolve("flagged.savegame");
+        Files.writeString(path, "date: 2020-07-06\nplayers: playerOne[true,true];playerTwo[false,true]\n"
+                + "match: turn[2];status[0];clocks[1]\nclocks: [00:30];[00:00]\n---\n");
+        SaveGame.load(path);
+        Match loaded = Game.currentMatch;
+        assertSame(loaded.getPlayerTwo(), loaded.getTimedOutPlayer());
+        assertTrue(loaded.timeoutMessage().contains("Black wins"));
+        loaded.getInput().setScanner(new java.util.Scanner("e2-e4"));
+        loaded.run();
+        assertTrue(loaded.getHistory().isEmpty());
+        assertFalse(loaded.getTurn().getChessClock().isActive());
+    }
+
+    @Test public void acceptedMoveStopsTheMoversClockBeforeRendering() {
+        Match match = start();
+        match.getPlayerOne().setChessClock(new ChessClock(0, 1));
+        match.getPlayerTwo().setChessClock(new ChessClock(0, 2));
+        match.getPlayerOne().getChessClock().run();
+        assertTrue(match.moveHandler(Util.stringToMove("a2-a3", Board.SQUARES, false), false));
+        assertFalse(match.getPlayerOne().getChessClock().isActive());
+        assertFalse(match.getPlayerTwo().getChessClock().isActive());
+        assertNull(match.getTimedOutPlayer());
     }
 
     @Test public void timedConsoleSaveLoadsAndRunsWithoutAToolkit() throws IOException {

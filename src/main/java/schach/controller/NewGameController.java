@@ -1,7 +1,6 @@
 package schach.controller;
 
 import javafx.scene.Scene;
-import javafx.scene.control.CheckBox;
 import schach.Util;
 
 
@@ -74,21 +73,16 @@ public class NewGameController
             newGameView.showStartButton( true );
         } );
 
-        newGameView.getUseClocks().setOnAction( event ->
-        {
-            CheckBox chB = ( CheckBox ) event.getSource();
-            Game.useClocks = chB.selectedProperty().getValue();
-        } );
-
         newGameView.getBtnBack().setOnAction( event -> scene.setRoot(mainMenuView) );
 
         newGameView.getBtnStart().setOnAction( event ->
         {
+            Game.useClocks = newGameView.getUseClocks().isSelected();
             Game.currentMatch = new Match( playerOne, playerTwo );
 
-            Game.currentMatch.getPlayerOne().setChessClock( new ChessClock( newGameView.getChessClockOne().getDuration().toMinutesPart(),
+            Game.currentMatch.getPlayerOne().setChessClock( new ChessClock( (int) newGameView.getChessClockOne().getDuration().toMinutes(),
                     newGameView.getChessClockOne().getDuration().toSecondsPart() ) );
-            Game.currentMatch.getPlayerTwo().setChessClock( new ChessClock( newGameView.getChessClockTwo().getDuration().toMinutesPart(),
+            Game.currentMatch.getPlayerTwo().setChessClock( new ChessClock( (int) newGameView.getChessClockTwo().getDuration().toMinutes(),
                     newGameView.getChessClockTwo().getDuration().toSecondsPart() ) );
 
 

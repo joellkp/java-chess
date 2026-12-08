@@ -24,8 +24,9 @@ public class GUIMatchModel {
     {
         if ( Game.useClocks )
         {
+            Game.currentMatch.restoreClockResult();
             bView.drawChessClocks();
-            if (Game.currentMatch.active) startClocks();
+            if (Game.currentMatch.isActive()) startClocks();
         }
         bView.setSquaresPane( bView.drawBoard() );
         bView.getChildren().add( bView.getSquaresPane() );
@@ -33,7 +34,7 @@ public class GUIMatchModel {
         bView.handleStatus(Game.currentMatch.getStatus(), Game.currentMatch.getTurn().isColor());
         bView.getHistory().getItems().setAll(Game.currentMatch.getHistory());
         bView.getBeaten().getItems().setAll(Board.BEATEN_PIECES);
-        if ( Game.currentMatch.active && !Game.currentMatch.getTurn().isHuman() )
+        if ( Game.currentMatch.isActive() && !Game.currentMatch.getTurn().isHuman() )
         {
             Game.currentMatch.getTurn().makeMove();
             bView.update(Game.currentMatch.getHistory().get(Game.currentMatch.getHistory().size() - 1));
@@ -102,7 +103,7 @@ public class GUIMatchModel {
     {
         Match m = Game.currentMatch;
 
-        if (!m.active) {
+        if (!m.isActive()) {
             m.getPlayerOne().getChessClock().pause();
             m.getPlayerTwo().getChessClock().pause();
             return;

@@ -50,6 +50,8 @@ public class NewGameView extends GridPane
         setHgap( 20 );
         setPadding( new Insets( 50 ) );
 
+        chessClockOne.getLabel().setOnScroll(chessClockOne::adjustStartingTime);
+        chessClockTwo.getLabel().setOnScroll(chessClockTwo::adjustStartingTime);
         chessClockOne.getLabel().visibleProperty().bind( useClocks.selectedProperty() );
         chessClockTwo.getLabel().visibleProperty().bind( useClocks.selectedProperty() );
 

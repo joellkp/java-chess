@@ -47,7 +47,7 @@ public class MatchTest {
         Board.BLACK_KING.setSquare(Board.SQUARES[7][2]);
         Board.SQUARES[4][7].removePiece();
         Board.SQUARES[7][2].setPiece(Board.BLACK_KING);
-        assertTrue(Game.currentMatch.active);
+        assertTrue(Game.currentMatch.isActive());
         Board.WHITE_PIECES.clear();
         Board.BLACK_PIECES.clear();
         Board.createBoard();
@@ -63,7 +63,7 @@ public class MatchTest {
         Game.currentMatch.setTurn(playerB);
         Game.currentMatch.determineGameStatus();
         Game.currentMatch.handleStatus();
-        assertFalse(Game.currentMatch.active);
+        assertFalse(Game.currentMatch.isActive());
     }
 
     /**

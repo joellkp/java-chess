@@ -44,7 +44,6 @@ public class ChessClock {
         if (label == null) {
             label = new Label();
             label.textProperty().bind(timeString);
-            label.addEventHandler(ScrollEvent.SCROLL, this::scrollClock);
         }
         return label;
     }
@@ -62,10 +61,18 @@ public class ChessClock {
     }
 
     private void tick() {
-        if (!active || duration.isZero()) return;
-        duration = duration.minusSeconds(1);
-        timeString.setValue(durationToStringFormat(duration));
-        if (duration.isZero()) clockHitZero();
+        Match match = Game.currentMatch;
+        if (match == null) return;
+        synchronized (match) {
+            if (!active || !match.isActive() || match.getTurn().getChessClock() != this) return;
+            if (!duration.isZero()) duration = duration.minusSeconds(1);
+            timeString.setValue(durationToStringFormat(duration));
+            if (duration.isZero()) {
+                match.restoreClockResult();
+                ended.setValue(true);
+                if (!Game.useGUI) ConsoleDisplay.displayTimerEnd();
+            }
+        }
     }
 
     /**
@@ -94,24 +101,11 @@ public class ChessClock {
     }
 
     /**
-     * Execute code when a clock reaches zero.
-     */
-    public void clockHitZero()
-    {
-        ended.setValue( true );
-        if ( !Game.useGUI )
-        {
-            Game.currentMatch.active = false;
-            ConsoleDisplay.displayTimerEnd();
-        }
-    }
-
-    /**
      * Scrollevent Handler to increase and decrease a clock's timer.
      *
      * @param event the scroll event
      */
-    private void scrollClock( ScrollEvent event )
+    public void adjustStartingTime( ScrollEvent event )
     {
         ChessClock clock = this;
         if ( event.getDeltaY() > 0)

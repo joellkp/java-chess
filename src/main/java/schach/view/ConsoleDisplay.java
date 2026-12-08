@@ -210,7 +210,7 @@ public class ConsoleDisplay
      */
     public static void save()
     {
-        if ( Game.currentMatch.active )
+        if ( Game.currentMatch.isActive() )
         {
             try {
                 System.out.println(Game.languagePack.getString("createdSaveGame") + " " + SaveGame.save(Game.currentMatch));
@@ -235,10 +235,7 @@ public class ConsoleDisplay
      */
     public static void displayTimerEnd()
     {
-        Game.currentMatch.getPlayerOne().getChessClock().stop();
-        Game.currentMatch.getPlayerTwo().getChessClock().stop();
-        System.out.println( Game.languagePack.getString( "timerEnded" )
-                + Game.languagePack.getString( Util.booleanToColorString( Game.currentMatch.getTurn().isColor() ) ) );
+        System.out.println(Game.currentMatch.timeoutMessage());
     }
 
     /**

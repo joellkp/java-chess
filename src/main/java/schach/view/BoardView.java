@@ -1,7 +1,5 @@
 package schach.view;
 
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.event.EventHandler;
 import javafx.scene.Node;
@@ -20,6 +18,7 @@ import schach.controller.BoardController;
 
 import schach.game.Board;
 import schach.game.ChessClock;
+import schach.game.Match;
 import schach.game.Game;
 import schach.game.Move;
 import schach.game.Square;
@@ -374,8 +373,10 @@ public class BoardView extends AnchorPane
      */
     public void handleStatus(int status, boolean colorToMove)
     {
-        statusLabel.setText(Util.statusMessage(status, colorToMove));
-        statusLabel.setVisible(status != 0 && (status != 1 || Game.settingShowCheck));
+        boolean expired = Game.currentMatch.getTimedOutPlayer() != null;
+        statusLabel.setText(expired ? Game.currentMatch.timeoutMessage() : Util.statusMessage(status, colorToMove));
+        statusLabel.setVisible(expired || status != 0 && (status != 1 || Game.settingShowCheck));
+        pauseClock.setDisable(Game.currentMatch.isFinished());
     }
 
     /**
@@ -439,7 +440,7 @@ public class BoardView extends AnchorPane
         button.setId( square.getX() + " " + square.getY() );
         button.setOnAction( BoardController::squareButton );
 
-        if ( !Game.currentMatch.active )
+        if ( !Game.currentMatch.isActive() )
             button.setDisable( true );
 
         return button;
@@ -454,24 +455,13 @@ public class BoardView extends AnchorPane
     public Label createClock( Player player )
     {
         ChessClock clock = player.getChessClock();
-        clock.endedProperty().addListener(new ChangeListener<Boolean>() {
-            @Override
-            public void changed(ObservableValue<? extends Boolean> observableValue, Boolean before, Boolean now)
-            {
-                if ( now )
-                {
-                    statusLabel.setText( Game.languagePack.getString( "timerEnd" )
-                            + " " + Game.languagePack.getString( "player" )
-                            + " " + Game.languagePack.getString( !Game.currentMatch.getTurn().isColor() ? "black" : "white" )
-                            + " " + Game.languagePack.getString( "checkmate" ));
-                }
-                else { statusLabel.setText(" "); }
-
-                statusLabel.visibleProperty().setValue( now );
-                Game.currentMatch.active = !now;
+        Match match = Game.currentMatch;
+        clock.endedProperty().addListener((observable, before, ended) -> {
+            if (ended && Game.currentMatch == match && getScene() != null && getScene().getRoot() == this) {
+                handleStatus(match.getStatus(), match.getTurn().isColor());
                 redrawBoard();
             }
-        } );
+        });
         return clock.getLabel();
     }
 
@@ -487,8 +477,8 @@ public class BoardView extends AnchorPane
         {
             Game.currentMatch.getPlayerOne().getChessClock().stop();
             Game.currentMatch.getPlayerTwo().getChessClock().stop();
-            getChildren().remove(Game.currentMatch.getPlayerOne().getChessClock());
-            getChildren().remove(Game.currentMatch.getPlayerTwo().getChessClock());
+            getChildren().remove(Game.currentMatch.getPlayerOne().getChessClock().getLabel());
+            getChildren().remove(Game.currentMatch.getPlayerTwo().getChessClock().getLabel());
         }
     }
 

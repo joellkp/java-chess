@@ -26,9 +26,11 @@ public class Match
     private final ConsoleInput input = new ConsoleInput();
     private final List<Move> history = new ArrayList<>();
     private final List<Move> redoableMoves = new ArrayList<>();
-    private Player turn;
-    private int status = 0;
-    public volatile boolean active = true;
+    private volatile Player turn;
+    private volatile int status = 0;
+    private volatile boolean closed;
+    private volatile boolean paused;
+    private volatile Player timedOut;
 
     /**
      * Constructor of a match object.
@@ -51,15 +53,21 @@ public class Match
     public void run()
     {
 
-        if ( Game.useClocks ) { new GUIMatchModel().startClocks(); }
+        if (Game.useClocks) {
+            restoreClockResult();
+            if (isActive()) new GUIMatchModel().startClocks();
+            else if (timedOut != null) ConsoleDisplay.displayTimerEnd();
+        }
         ConsoleDisplay.displayBoard( Board.SQUARES );
-        ConsoleDisplay.displayTurnMessage();
-        while ( active )
+        if (isActive()) ConsoleDisplay.displayTurnMessage();
+        while (isActive())
         {
             // if player is a human, wait for input in console
-            if ( turn.isHuman() ) { input.awaitInput(); }
+            if (turn.isHuman()) {
+                if (!input.awaitInput()) continue;
+            }
             else { turn.makeMove(); }
-            if (!active) break;
+            if (!isActive()) break;
             // redoing moves is not possible after a new move has been done
             redoableMoves.clear();
 
@@ -69,7 +77,7 @@ public class Match
 
             // after turn check status (check, checkmate, draw) and remove enpassantesquare if needed
             afterMove( Game.useGUI );
-            if (active) ConsoleDisplay.displayTurnMessage();
+            if (isActive()) ConsoleDisplay.displayTurnMessage();
         }
         if (Game.useClocks) {
             playerOne.getChessClock().stop();
@@ -85,8 +93,9 @@ public class Match
      * @param skipAllowedCheck true to skip checking if move is allowed
      * @return true if move executed properly
      */
-    public boolean moveHandler( Move m, boolean skipAllowedCheck )
+    public synchronized boolean moveHandler( Move m, boolean skipAllowedCheck )
     {
+        if (!isActive()) return false;
         Square start = m.getStartPoint();
         Square end = m.getEndPoint();
         if (start == null || end == null || start != Board.SQUARES[start.getX()][start.getY()]
@@ -98,6 +107,9 @@ public class Match
             m.execute( Board.SQUARES );
             if ( m.getToBeBeatenPiece() != null ) { m.beatenPiece(m.getToBeBeatenPiece()); }
 
+            // The input has been accepted. Rendering and AI processing must not consume this player's time.
+            Player mover = m.isPlayerColor() == playerOne.isColor() ? playerOne : playerTwo;
+            if (mover.getChessClock() != null) mover.getChessClock().pause();
             history.add( m );
             return true;
         }
@@ -120,7 +132,7 @@ public class Match
         swapTurn();
 
         if ( Game.useClocks ) { GUIMatchModel.swapClock(); }
-        if ( active && useGUI && !turn.isHuman() ) { turn.makeMove(); }
+        if ( isActive() && useGUI && !turn.isHuman() ) { turn.makeMove(); }
     }
 
     /**
@@ -149,10 +161,54 @@ public class Match
         } else {
             status = check ? 1 : 0;
         }
-        active = status < 2;
     }
 
-    public void undoLastMove() {
+    public boolean isActive() {
+        return !closed && !paused && !isFinished();
+    }
+
+    public boolean isFinished() {
+        return status >= 2 || timedOut != null;
+    }
+
+    public boolean isPaused() {
+        return paused;
+    }
+
+    public void close() {
+        closed = true;
+    }
+
+    public void togglePause() {
+        if (!closed && !isFinished()) paused = !paused;
+    }
+
+    public Player getTimedOutPlayer() {
+        return timedOut;
+    }
+
+    public String timeoutMessage() {
+        if (timedOut == null) return "";
+        return Game.languagePack.getString("timerEnd") + " " + Game.languagePack.getString("player")
+                + " " + Game.languagePack.getString(schach.Util.booleanToColorString(!timedOut.isColor()))
+                + " " + Game.languagePack.getString("checkmate");
+    }
+
+    synchronized void restoreClockResult() {
+        if (isFinished()) return;
+        for (Player player : new Player[]{turn, turn == playerOne ? playerTwo : playerOne}) {
+            if (player.getChessClock() != null && player.getChessClock().getDuration().isZero()) {
+                timedOut = player;
+                playerOne.getChessClock().pause();
+                playerTwo.getChessClock().pause();
+                return;
+            }
+        }
+    }
+
+    public synchronized void undoLastMove() {
+        if (timedOut != null || paused) return;
+        if (turn.getChessClock() != null) turn.getChessClock().pause();
         Move move = history.remove(history.size() - 1);
         move.undo(Board.SQUARES);
         redoableMoves.add(move);
@@ -160,7 +216,8 @@ public class Match
         updateStatus(turn.isColor());
     }
 
-    public void redoLastMove() {
+    public synchronized void redoLastMove() {
+        if (timedOut != null || paused) return;
         Move move = redoableMoves.remove(redoableMoves.size() - 1);
         moveHandler(move, true);
         swapTurn();
@@ -176,16 +233,6 @@ public class Match
      */
     public void handleStatus()
     {
-        switch ( status )
-        {
-            case 1:
-                break;
-            case 2:
-            case 3:
-                active = false;
-                break;
-        }
-
         ConsoleDisplay.displayStatusMessage( status );
     }
 

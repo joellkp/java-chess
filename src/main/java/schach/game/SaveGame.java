@@ -104,6 +104,12 @@ public class SaveGame {
                 one.setChessClock(new ChessClock(Integer.parseInt(clocks.group(1)), Integer.parseInt(clocks.group(2))));
                 two.setChessClock(new ChessClock(Integer.parseInt(clocks.group(3)), Integer.parseInt(clocks.group(4))));
             }
+            if (withClocks) {
+                if (one.getChessClock().getDuration().isZero() && two.getChessClock().getDuration().isZero()) {
+                    throw new IOException("Both clocks are expired");
+                }
+                candidate.restoreClockResult();
+            }
             Match previous = Game.currentMatch;
             if (previous != null) {
                 if (previous.getPlayerOne().getChessClock() != null) previous.getPlayerOne().getChessClock().stop();

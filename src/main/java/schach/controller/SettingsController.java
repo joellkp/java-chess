@@ -45,7 +45,14 @@ public class SettingsController
                     scene.setRoot( mainMenuView );
                 } );
 
-        settingsView.getBtnGame().setOnAction( event -> scene.setRoot( settingsView.getLastPane() ) );
+        settingsView.getBtnGame().setOnAction(event -> {
+            scene.setRoot(settingsView.getLastPane());
+            if (settingsView.getLastPane() instanceof BoardView && Game.currentMatch != null) {
+                BoardView gameBoard = (BoardView) settingsView.getLastPane();
+                gameBoard.handleStatus(Game.currentMatch.getStatus(), Game.currentMatch.getTurn().isColor());
+                gameBoard.redrawBoard();
+            }
+        });
 
         // Event Handler for setting show if in check
         settingsView.getChooseIfCheck().setOnAction( event ->
@@ -100,7 +107,7 @@ public class SettingsController
         NewGameView newGameV = new NewGameView();
 
         bView = new BoardView();
-        if ( Game.currentMatch != null && Game.currentMatch.active)
+        if (Game.currentMatch != null)
         {
             bView.setSquaresPane( bView.drawBoard() );
             bView.getChildren().add( bView.getSquaresPane() );
