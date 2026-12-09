@@ -1,16 +1,16 @@
 package schach.game;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import schach.Util;
 import schach.pieces.Pawn;
 import schach.pieces.Rook;
 
-import static org.junit.jupiter.api.Assertions.*;
-
-/**
- * Test class for square class
- */
 public class SquareTest {
 
     /**
@@ -25,11 +25,11 @@ public class SquareTest {
      * Test method for square() method (constructor)
      */
     @Test
-    public void testSquare(){
-        Square square2 = new Square(1,1);
+    public void testSquare() {
+        Square square2 = new Square(1, 1);
         Pawn pawn = new Pawn(square2, true);
         square2.setPiece(pawn);
-        Square square1 = new Square(1,1,pawn);
+        Square square1 = new Square(1, 1, pawn);
         assertEquals(square1.getPiece(), square2.getPiece());
     }
 

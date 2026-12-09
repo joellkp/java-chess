@@ -1,21 +1,33 @@
 package schach.game;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import schach.Util;
-import schach.pieces.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import schach.Util;
+import schach.pieces.Knight;
+import schach.pieces.Pawn;
+import schach.pieces.Piece;
+import schach.pieces.Queen;
+import schach.pieces.Rook;
 
 public class ChessRulesTest {
-    @TempDir public Path temp;
+    @TempDir
+    public Path temp;
 
-    @AfterEach public void reset() { Game.reset(); }
+    @AfterEach
+    public void reset() {
+        Game.reset();
+    }
 
     private Match start() {
         Match result = new Match(new Player(false, true), new Player(true, true));
@@ -31,12 +43,14 @@ public class ChessRulesTest {
     }
 
     private boolean legal(Match game, String notation) {
-        return Util.stringToMove(notation, Board.SQUARES, game.getTurn().isColor()).isAllowed(Board.SQUARES, true);
+        return Util.stringToMove(notation, Board.SQUARES, game.getTurn().isColor())
+                .isAllowed(Board.SQUARES, true);
     }
 
-    @Test public void enPassantExpiresAndUndoRestoresExactlyOnePawn() {
+    @Test
+    public void enPassantExpiresAndUndoRestoresExactlyOnePawn() {
         Match game = start();
-        for (String m : new String[]{"e2-e4", "a7-a6", "e4-e5", "d7-d5"}) play(game, m);
+        for (String m : new String[] {"e2-e4", "a7-a6", "e4-e5", "d7-d5"}) play(game, m);
         assertTrue(legal(game, "e5-d6"));
         Move capture = play(game, "e5-d6");
         assertTrue(Board.SQUARES[3][4].isEmpty());
@@ -52,9 +66,10 @@ public class ChessRulesTest {
         assertFalse(legal(game, "e5-d6"));
     }
 
-    @Test public void enPassantCannotExposeTheKingToARook() {
+    @Test
+    public void enPassantCannotExposeTheKingToARook() {
         Match game = start();
-        for (String m : new String[]{"e2-e4", "a7-a6", "e4-e5", "d7-d5"}) play(game, m);
+        for (String m : new String[] {"e2-e4", "a7-a6", "e4-e5", "d7-d5"}) play(game, m);
         relocate(Board.BLACK_KING, Board.SQUARES[0][7]);
         for (int rank = 5; rank < 7; rank++) Board.SQUARES[4][rank].removePiece();
         Square e8 = Board.SQUARES[4][7];
@@ -63,7 +78,8 @@ public class ChessRulesTest {
         assertTrue(Board.SQUARES[3][4].getPiece() instanceof Pawn);
     }
 
-    @Test public void castlingRequiresTheRookAClearPathAndSafeKingSquares() {
+    @Test
+    public void castlingRequiresTheRookAClearPathAndSafeKingSquares() {
         Match game = start();
         Board.SQUARES[3][0].removePiece();
         Board.SQUARES[2][0].removePiece();
@@ -94,9 +110,10 @@ public class ChessRulesTest {
         to.setPiece(piece);
     }
 
-    @Test public void detectsMateAndStalemateSeparately() {
+    @Test
+    public void detectsMateAndStalemateSeparately() {
         Match game = start();
-        for (String m : new String[]{"f2-f3", "e7-e5", "g2-g4"}) play(game, m);
+        for (String m : new String[] {"f2-f3", "e7-e5", "g2-g4"}) play(game, m);
         assertTrue(game.moveHandler(Util.stringToMove("d8-h4", Board.SQUARES, true), false));
         game.determineGameStatus();
         assertEquals(2, game.getStatus());
@@ -116,10 +133,11 @@ public class ChessRulesTest {
         assertEquals(3, game.getStatus());
     }
 
-    @Test public void saveAndLoadReplayUnderpromotionAndRejectBrokenHistoryWithoutChangingTheGame() throws IOException {
+    @Test
+    public void saveAndLoadReplayUnderpromotionAndRejectBrokenHistoryWithoutChangingTheGame() throws IOException {
         Match game = start();
-        for (String m : new String[]{"a2-a4", "h7-h5", "a4-a5", "h5-h4", "a5-a6", "h4-h3",
-                "a6-b7", "h3-g2", "b7-a8K"}) play(game, m);
+        for (String m : new String[] {"a2-a4", "h7-h5", "a4-a5", "h5-h4", "a5-a6", "h4-h3", "a6-b7", "h3-g2", "b7-a8K"})
+            play(game, m);
         Path path = temp.resolve("custom/position.savegame");
         SaveGame.save(game, path);
         assertTrue(Files.readString(path).contains("b7-a8K"));
@@ -136,9 +154,10 @@ public class ChessRulesTest {
         assertEquals(9, loaded.getHistory().size());
     }
 
-    @Test public void undoAndRedoMateRestorePlayabilityAndPersistIt() throws IOException {
+    @Test
+    public void undoAndRedoMateRestorePlayabilityAndPersistIt() throws IOException {
         Match game = start();
-        for (String m : new String[]{"f2-f3", "e7-e5", "g2-g4", "d8-h4"}) play(game, m);
+        for (String m : new String[] {"f2-f3", "e7-e5", "g2-g4", "d8-h4"}) play(game, m);
         game.updateStatusForTurn();
         assertFalse(game.isActive());
         game.undoLastMove();
@@ -154,12 +173,14 @@ public class ChessRulesTest {
         assertTrue(legal(Game.currentMatch, "d8-h4"));
     }
 
-    @Test public void checkNamesTheThreatenedSideAndMateNamesTheWinner() {
+    @Test
+    public void checkNamesTheThreatenedSideAndMateNamesTheWinner() {
         assertEquals("Player White is in check!", Util.statusMessage(1, false));
         assertEquals("Player Black wins the game!", Util.statusMessage(2, false));
     }
 
-    @Test public void selectedSquareFromAPreviousGameCannotMoveAPieceInTheNewGame() {
+    @Test
+    public void selectedSquareFromAPreviousGameCannotMoveAPieceInTheNewGame() {
         start();
         Square previous = Board.SQUARES[4][1];
         Match next = start();
@@ -168,7 +189,8 @@ public class ChessRulesTest {
         assertTrue(Board.SQUARES[4][1].getPiece() instanceof Pawn);
     }
 
-    @Test public void consoleUndoHandsTheComputerItsOwnTurnBack() {
+    @Test
+    public void consoleUndoHandsTheComputerItsOwnTurnBack() {
         Game.useGUI = false;
         Match match = new Match(new Player(false, true), new Player(true, false));
         Game.currentMatch = match;
@@ -181,11 +203,14 @@ public class ChessRulesTest {
         }
     }
 
-    @Test public void expiredConsoleSaveDoesNotStartATimerOrAcceptInput() throws IOException {
+    @Test
+    public void expiredConsoleSaveDoesNotStartATimerOrAcceptInput() throws IOException {
         Game.useGUI = false;
         Path path = temp.resolve("flagged.savegame");
-        Files.writeString(path, "date: 2020-07-06\nplayers: playerOne[true,true];playerTwo[false,true]\n"
-                + "match: turn[2];status[0];clocks[1]\nclocks: [00:30];[00:00]\n---\n");
+        Files.writeString(
+                path,
+                "date: 2020-07-06\nplayers: playerOne[true,true];playerTwo[false,true]\n"
+                        + "match: turn[2];status[0];clocks[1]\nclocks: [00:30];[00:00]\n---\n");
         SaveGame.load(path);
         Match loaded = Game.currentMatch;
         assertSame(loaded.getPlayerTwo(), loaded.getTimedOutPlayer());
@@ -196,7 +221,8 @@ public class ChessRulesTest {
         assertFalse(loaded.getTurn().getChessClock().isActive());
     }
 
-    @Test public void acceptedMoveStopsTheMoversClockBeforeRendering() {
+    @Test
+    public void acceptedMoveStopsTheMoversClockBeforeRendering() {
         Match match = start();
         match.getPlayerOne().setChessClock(new ChessClock(0, 1));
         match.getPlayerTwo().setChessClock(new ChessClock(0, 2));
@@ -207,11 +233,14 @@ public class ChessRulesTest {
         assertNull(match.getTimedOutPlayer());
     }
 
-    @Test public void timedConsoleSaveLoadsAndRunsWithoutAToolkit() throws IOException {
+    @Test
+    public void timedConsoleSaveLoadsAndRunsWithoutAToolkit() throws IOException {
         Game.useGUI = false;
         Path path = temp.resolve("timed.savegame");
-        Files.writeString(path, "date: 2020-07-06\nplayers: playerOne[false,true];playerTwo[true,true]\n"
-                + "match: turn[1];status[0];clocks[1]\nclocks: [04:21];[00:30]\n---\n");
+        Files.writeString(
+                path,
+                "date: 2020-07-06\nplayers: playerOne[false,true];playerTwo[true,true]\n"
+                        + "match: turn[1];status[0];clocks[1]\nclocks: [04:21];[00:30]\n---\n");
         SaveGame.load(path);
         assertEquals("04:21", Game.currentMatch.getPlayerOne().getChessClock().getTimeString());
         assertEquals("00:30", Game.currentMatch.getPlayerTwo().getChessClock().getTimeString());
@@ -220,10 +249,13 @@ public class ChessRulesTest {
         assertEquals(1, Game.currentMatch.getHistory().size());
     }
 
-    @Test public void legacyMoveFormatRestoresTheEnPassantWindow() throws IOException {
+    @Test
+    public void legacyMoveFormatRestoresTheEnPassantWindow() throws IOException {
         Path path = temp.resolve("legacy.savegame");
-        Files.writeString(path, "date: 2020-07-06\nplayers: playerOne[false,true];playerTwo[true,true]\n"
-                + "match: turn[1];status[0];clocks[0]\n---\ne2-e4\na7-a6\ne4-e5\nd7-d5\n");
+        Files.writeString(
+                path,
+                "date: 2020-07-06\nplayers: playerOne[false,true];playerTwo[true,true]\n"
+                        + "match: turn[1];status[0];clocks[0]\n---\ne2-e4\na7-a6\ne4-e5\nd7-d5\n");
         SaveGame.load(path);
         assertTrue(legal(Game.currentMatch, "e5-d6"));
     }

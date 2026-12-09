@@ -1,14 +1,13 @@
 package schach.game;
 
-import schach.pieces.King;
-import schach.pieces.Piece;
-import schach.pieces.Rook;
-import schach.pieces.Queen;
-import schach.pieces.Bishop;
-import schach.pieces.Knight;
-
 import java.util.ArrayList;
 import java.util.List;
+import schach.pieces.Bishop;
+import schach.pieces.King;
+import schach.pieces.Knight;
+import schach.pieces.Piece;
+import schach.pieces.Queen;
+import schach.pieces.Rook;
 
 /**
  * Validates, applies and reverses one move on a live or simulated board.
@@ -108,8 +107,8 @@ public class Move {
     }
 
     private Move onBoard(Square[][] board) {
-        Move copy = new Move(playerColor, board[startPoint.getX()][startPoint.getY()],
-                board[endPoint.getX()][endPoint.getY()]);
+        Move copy = new Move(
+                playerColor, board[startPoint.getX()][startPoint.getY()], board[endPoint.getX()][endPoint.getY()]);
         copy.type = type;
         copy.promotion = promotion;
         return copy;
@@ -139,7 +138,8 @@ public class Move {
         }
         if (squares == Board.SQUARES) {
             Board.enPassanteSquare = type == DOUBLE_PAWN_PUSH
-                    ? squares[startPoint.getX()][(startPoint.getY() + endPoint.getY()) / 2] : null;
+                    ? squares[startPoint.getX()][(startPoint.getY() + endPoint.getY()) / 2]
+                    : null;
         }
 
         Piece movedPiece = startPoint.getPiece();
@@ -167,10 +167,17 @@ public class Move {
         originalPawn = startPoint.getPiece();
         Piece piece;
         switch (promotion) {
-            case 'R': piece = new Rook(startPoint, playerColor); break;
-            case 'B': piece = new Bishop(startPoint, playerColor); break;
-            case 'K': piece = new Knight(startPoint, playerColor); break;
-            default: piece = new Queen(startPoint, playerColor);
+            case 'R':
+                piece = new Rook(startPoint, playerColor);
+                break;
+            case 'B':
+                piece = new Bishop(startPoint, playerColor);
+                break;
+            case 'K':
+                piece = new Knight(startPoint, playerColor);
+                break;
+            default:
+                piece = new Queen(startPoint, playerColor);
         }
         if (squares == Board.SQUARES) {
             Board.replacePiece(originalPawn, piece);
@@ -233,7 +240,8 @@ public class Move {
         }
         if (!endPoint.isEmpty()) {
             if (targetIsAttacked) {
-                boolean gainsMaterial = startPoint.getPiece().getValue() < endPoint.getPiece().getValue();
+                boolean gainsMaterial =
+                        startPoint.getPiece().getValue() < endPoint.getPiece().getValue();
                 priority += gainsMaterial ? -1 : 1;
             } else {
                 priority -= UNDEFENDED_CAPTURE_BONUS;
@@ -270,8 +278,11 @@ public class Move {
     public void beatenPiece(Piece piece) {
         Board.BEATEN_PIECES.add(piece);
 
-        if (playerColor) { Board.WHITE_PIECES.remove(piece); }
-        else { Board.BLACK_PIECES.remove(piece); }
+        if (playerColor) {
+            Board.WHITE_PIECES.remove(piece);
+        } else {
+            Board.BLACK_PIECES.remove(piece);
+        }
     }
 
     public boolean isPlayerColor() {

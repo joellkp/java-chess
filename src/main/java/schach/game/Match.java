@@ -1,13 +1,12 @@
 package schach.game;
 
+import java.util.ArrayList;
+import java.util.List;
 import schach.controller.ConsoleInput;
 import schach.pieces.Bishop;
 import schach.pieces.Knight;
 import schach.pieces.Piece;
 import schach.view.ConsoleDisplay;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * The match class which contains information about the board and the players.
@@ -18,8 +17,7 @@ import java.util.List;
  * @author joell
  *
  */
-public class Match
-{
+public class Match {
 
     private final Player playerOne;
     private final Player playerTwo;
@@ -38,8 +36,7 @@ public class Match
      * @param playerOne player one
      * @param playerTwo player two
      */
-    public Match( Player playerOne, Player playerTwo )
-    {
+    public Match(Player playerOne, Player playerTwo) {
         this.playerOne = playerOne;
         this.playerTwo = playerTwo;
         this.turn = !playerOne.isColor() ? playerOne : playerTwo;
@@ -50,33 +47,32 @@ public class Match
      * The method which runs the match and checks for the match's status.
      * Also sends requests to the console.
      */
-    public void run()
-    {
+    public void run() {
 
         if (Game.useClocks) {
             restoreClockResult();
             if (isActive()) new GUIMatchModel().startClocks();
             else if (timedOut != null) ConsoleDisplay.displayTimerEnd();
         }
-        ConsoleDisplay.displayBoard( Board.SQUARES );
+        ConsoleDisplay.displayBoard(Board.SQUARES);
         if (isActive()) ConsoleDisplay.displayTurnMessage();
-        while (isActive())
-        {
+        while (isActive()) {
             // if player is a human, wait for input in console
             if (turn.isHuman()) {
                 if (!input.awaitInput()) continue;
+            } else {
+                turn.makeMove();
             }
-            else { turn.makeMove(); }
             if (!isActive()) break;
             // redoing moves is not possible after a new move has been done
             redoableMoves.clear();
 
             // display board after a move is done
-            ConsoleDisplay.displayBoard( Board.SQUARES );
-            System.out.println( "!" + input.getCurrentInput() );
+            ConsoleDisplay.displayBoard(Board.SQUARES);
+            System.out.println("!" + input.getCurrentInput());
 
             // after turn check status (check, checkmate, draw) and remove enpassantesquare if needed
-            afterMove( Game.useGUI );
+            afterMove(Game.useGUI);
             if (isActive()) ConsoleDisplay.displayTurnMessage();
         }
         if (Game.useClocks) {
@@ -93,24 +89,26 @@ public class Match
      * @param skipAllowedCheck true to skip checking if move is allowed
      * @return true if move executed properly
      */
-    public synchronized boolean moveHandler( Move m, boolean skipAllowedCheck )
-    {
+    public synchronized boolean moveHandler(Move m, boolean skipAllowedCheck) {
         if (!isActive()) return false;
         Square start = m.getStartPoint();
         Square end = m.getEndPoint();
-        if (start == null || end == null || start != Board.SQUARES[start.getX()][start.getY()]
+        if (start == null
+                || end == null
+                || start != Board.SQUARES[start.getX()][start.getY()]
                 || end != Board.SQUARES[end.getX()][end.getY()]) {
             return false;
         }
-        if ( skipAllowedCheck || m.isAllowed( Board.SQUARES, true ) )
-        {
-            m.execute( Board.SQUARES );
-            if ( m.getToBeBeatenPiece() != null ) { m.beatenPiece(m.getToBeBeatenPiece()); }
+        if (skipAllowedCheck || m.isAllowed(Board.SQUARES, true)) {
+            m.execute(Board.SQUARES);
+            if (m.getToBeBeatenPiece() != null) {
+                m.beatenPiece(m.getToBeBeatenPiece());
+            }
 
             // The input has been accepted. Rendering and AI processing must not consume this player's time.
             Player mover = m.isPlayerColor() == playerOne.isColor() ? playerOne : playerTwo;
             if (mover.getChessClock() != null) mover.getChessClock().pause();
-            history.add( m );
+            history.add(m);
             return true;
         }
         return false;
@@ -121,33 +119,33 @@ public class Match
      *
      * @param useGUI true if game uses GUI
      */
-    public void afterMove( boolean useGUI )
-    {
-        if ( !useGUI )
-        {
+    public void afterMove(boolean useGUI) {
+        if (!useGUI) {
             determineGameStatus();
             handleStatus();
         }
 
         swapTurn();
 
-        if ( Game.useClocks ) { GUIMatchModel.swapClock(); }
-        if ( isActive() && useGUI && !turn.isHuman() ) { turn.makeMove(); }
+        if (Game.useClocks) {
+            GUIMatchModel.swapClock();
+        }
+        if (isActive() && useGUI && !turn.isHuman()) {
+            turn.makeMove();
+        }
     }
 
     /**
      * Swaps turn to the other player.
      */
-    public void swapTurn()
-    {
+    public void swapTurn() {
         turn = turn == playerOne ? playerTwo : playerOne;
     }
 
     /**
      * Checks the game's status (in check, checkmate, draw).
      */
-    public void determineGameStatus()
-    {
+    public void determineGameStatus() {
         updateStatus(!turn.isColor());
     }
 
@@ -196,8 +194,9 @@ public class Match
 
     synchronized void restoreClockResult() {
         if (isFinished()) return;
-        for (Player player : new Player[]{turn, turn == playerOne ? playerTwo : playerOne}) {
-            if (player.getChessClock() != null && player.getChessClock().getDuration().isZero()) {
+        for (Player player : new Player[] {turn, turn == playerOne ? playerTwo : playerOne}) {
+            if (player.getChessClock() != null
+                    && player.getChessClock().getDuration().isZero()) {
                 timedOut = player;
                 playerOne.getChessClock().pause();
                 playerTwo.getChessClock().pause();
@@ -231,9 +230,8 @@ public class Match
     /**
      * Handler for the match status for nogui.
      */
-    public void handleStatus()
-    {
-        ConsoleDisplay.displayStatusMessage( status );
+    public void handleStatus() {
+        ConsoleDisplay.displayStatusMessage(status);
     }
 
     /**
@@ -241,8 +239,7 @@ public class Match
      *
      * @return true if opponent's king is in check
      */
-    public boolean isCheck()
-    {
+    public boolean isCheck() {
         return inCheck(!turn.isColor());
     }
 
@@ -270,15 +267,16 @@ public class Match
      *
      * @return true if the game is a draw
      */
-    public boolean isRemi()
-    {
+    public boolean isRemi() {
         int count = Board.WHITE_PIECES.size() + Board.BLACK_PIECES.size();
         if (count == 2) {
             return true;
         }
-        return count == 3 && (Board.listContains(true, Bishop.class)
-                || Board.listContains(false, Bishop.class) || Board.listContains(true, Knight.class)
-                || Board.listContains(false, Knight.class));
+        return count == 3
+                && (Board.listContains(true, Bishop.class)
+                        || Board.listContains(false, Bishop.class)
+                        || Board.listContains(true, Knight.class)
+                        || Board.listContains(false, Knight.class));
     }
 
     /**
@@ -286,8 +284,7 @@ public class Match
      *
      * @return list of moves
      */
-    public List<Move> getHistory()
-    {
+    public List<Move> getHistory() {
         return this.history;
     }
 
@@ -305,8 +302,7 @@ public class Match
      *
      * @return player The player who's turn it is
      */
-    public Player getTurn()
-    {
+    public Player getTurn() {
         return turn;
     }
 
@@ -315,8 +311,7 @@ public class Match
      *
      * @param turn The player who's turn it shall be
      */
-    public void setTurn( Player turn )
-    {
+    public void setTurn(Player turn) {
         this.turn = turn;
     }
 
@@ -325,8 +320,7 @@ public class Match
      *
      * @return player one
      */
-    public Player getPlayerOne()
-    {
+    public Player getPlayerOne() {
         return playerOne;
     }
 
@@ -335,8 +329,7 @@ public class Match
      *
      * @return player two
      */
-    public Player getPlayerTwo()
-    {
+    public Player getPlayerTwo() {
         return playerTwo;
     }
 
@@ -345,8 +338,7 @@ public class Match
      *
      * @return player two
      */
-    public int getStatus()
-    {
+    public int getStatus() {
         return status;
     }
 
@@ -364,10 +356,7 @@ public class Match
      *
      * @return the console input object
      */
-    public ConsoleInput getInput()
-    {
+    public ConsoleInput getInput() {
         return input;
     }
-
-
 }

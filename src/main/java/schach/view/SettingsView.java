@@ -1,14 +1,17 @@
 package schach.view;
 
-import schach.Util;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
-import javafx.geometry.Insets;
-import javafx.collections.ObservableList;
 import javafx.scene.layout.Pane;
+import schach.Util;
 import schach.game.Game;
 
 /**
@@ -19,47 +22,40 @@ import schach.game.Game;
  *
  */
 @SuppressWarnings("PMD.DataClass")
-public class SettingsView extends GridPane
-{
+public class SettingsView extends GridPane {
 
     private Pane lastPane;
-    private final Button btnBack = new Button( "  "+ Game.languagePack.getString( "mainMenu") );
-    private final Button btnGame = new Button( "  "+ Game.languagePack.getString( "back") );
+    private final Button btnBack = new Button("  " + Game.languagePack.getString("mainMenu"));
+    private final Button btnGame = new Button("  " + Game.languagePack.getString("back"));
     private final CheckBox chooseIfCheck = new CheckBox();
     private final CheckBox chooseIfFlip = new CheckBox();
     private final CheckBox chooseIfMovesVisible = new CheckBox();
     private final CheckBox chooseIfSelectOnePiece = new CheckBox();
-    ObservableList<String> chooseLanguageList =
-            FXCollections.observableArrayList(
-                    "English",
-                    "Deutsch",
-                    "عربى"
-            );
-    private final ComboBox<String> chooseLanguage = new ComboBox<>( chooseLanguageList );
+    ObservableList<String> chooseLanguageList = FXCollections.observableArrayList("English", "Deutsch", "عربى");
+    private final ComboBox<String> chooseLanguage = new ComboBox<>(chooseLanguageList);
 
     /**
      * Constructor for the settings view.
      */
-    public SettingsView()
-    {
-        setAlignment( Pos.CENTER );
-        setVgap( 20 );
-        setHgap( 20 );
-        setPadding( new Insets( 50 ) );
+    public SettingsView() {
+        setAlignment(Pos.CENTER);
+        setVgap(20);
+        setHgap(20);
+        setPadding(new Insets(50));
 
-        this.add( new Label( Game.languagePack.getString( "settings" ) ), 0,0 );
-        this.add( new Label( Game.languagePack.getString( "settingShowInCheck" ) + ":" ), 0, 2 );
-        this.add( chooseIfCheck, 2, 2 );
-        this.add( new Label( Game.languagePack.getString( "settingTurnBoard" ) + ":" ), 0, 3 );
-        this.add( chooseIfFlip, 2, 3 );
-        this.add( new Label( Game.languagePack.getString( "settingPossibleMoves" ) + ":" ), 0, 4 );
-        this.add( chooseIfMovesVisible, 2, 4 );
-        this.add( new Label( Game.languagePack.getString( "settingAllowSelectingOne" ) + ":" ), 0, 5 );
-        this.add( chooseIfSelectOnePiece, 2, 5 );
-        this.add( new Label( Game.languagePack.getString( "settingLanguage" ) + ":" ), 0, 6 );
-        this.add( chooseLanguage, 2, 6 );
-        this.add( btnGame, 2,8 );
-        this.add( btnBack, 0, 8 );
+        this.add(new Label(Game.languagePack.getString("settings")), 0, 0);
+        this.add(new Label(Game.languagePack.getString("settingShowInCheck") + ":"), 0, 2);
+        this.add(chooseIfCheck, 2, 2);
+        this.add(new Label(Game.languagePack.getString("settingTurnBoard") + ":"), 0, 3);
+        this.add(chooseIfFlip, 2, 3);
+        this.add(new Label(Game.languagePack.getString("settingPossibleMoves") + ":"), 0, 4);
+        this.add(chooseIfMovesVisible, 2, 4);
+        this.add(new Label(Game.languagePack.getString("settingAllowSelectingOne") + ":"), 0, 5);
+        this.add(chooseIfSelectOnePiece, 2, 5);
+        this.add(new Label(Game.languagePack.getString("settingLanguage") + ":"), 0, 6);
+        this.add(chooseLanguage, 2, 6);
+        this.add(btnGame, 2, 8);
+        this.add(btnBack, 0, 8);
 
         ImageView imgBack = new ImageView(Util.imageUrl("home.png"));
         imgBack.setFitWidth(20);
@@ -71,11 +67,13 @@ public class SettingsView extends GridPane
         imgHome.setFitHeight(15);
         btnGame.setGraphic(imgHome);
 
-        chooseIfCheck.selectedProperty().setValue( Game.settingShowCheck );
-        chooseIfFlip.selectedProperty().setValue( Game.settingRotateBoard );
-        chooseIfMovesVisible.selectedProperty().setValue( Game.settingHighlightSquares );
-        chooseIfSelectOnePiece.selectedProperty().setValue( Game.settingSelectOnePiece );
-        chooseLanguage.getSelectionModel().select( Game.languagePack.getLocale().getDisplayLanguage( Game.languagePack.getLocale() ) );
+        chooseIfCheck.selectedProperty().setValue(Game.settingShowCheck);
+        chooseIfFlip.selectedProperty().setValue(Game.settingRotateBoard);
+        chooseIfMovesVisible.selectedProperty().setValue(Game.settingHighlightSquares);
+        chooseIfSelectOnePiece.selectedProperty().setValue(Game.settingSelectOnePiece);
+        chooseLanguage
+                .getSelectionModel()
+                .select(Game.languagePack.getLocale().getDisplayLanguage(Game.languagePack.getLocale()));
     }
 
     /**
@@ -83,8 +81,7 @@ public class SettingsView extends GridPane
      *
      * @return the back button
      */
-    public Button getBtnBack()
-    {
+    public Button getBtnBack() {
         return btnBack;
     }
 
@@ -93,8 +90,7 @@ public class SettingsView extends GridPane
      *
      * @return the start game button
      */
-    public Button getBtnGame()
-    {
+    public Button getBtnGame() {
         return btnGame;
     }
 
@@ -103,8 +99,7 @@ public class SettingsView extends GridPane
      *
      * @return the show check checkbox
      */
-    public CheckBox getChooseIfCheck()
-    {
+    public CheckBox getChooseIfCheck() {
         return chooseIfCheck;
     }
 
@@ -113,8 +108,7 @@ public class SettingsView extends GridPane
      *
      * @return the rotate board checkbox
      */
-    public CheckBox getChooseIfFlip()
-    {
+    public CheckBox getChooseIfFlip() {
         return chooseIfFlip;
     }
 
@@ -123,8 +117,7 @@ public class SettingsView extends GridPane
      *
      * @return the highlight movable squares checkbox
      */
-    public CheckBox getChooseIfMovesVisible()
-    {
+    public CheckBox getChooseIfMovesVisible() {
         return chooseIfMovesVisible;
     }
 
@@ -133,8 +126,7 @@ public class SettingsView extends GridPane
      *
      * @return the highlight movable squares checkbox
      */
-    public CheckBox getChooseIfSelectOnePiece()
-    {
+    public CheckBox getChooseIfSelectOnePiece() {
         return chooseIfSelectOnePiece;
     }
 
@@ -143,8 +135,7 @@ public class SettingsView extends GridPane
      *
      * @return the language combobox
      */
-    public ComboBox getChooseLanguage()
-    {
+    public ComboBox getChooseLanguage() {
         return chooseLanguage;
     }
 
@@ -156,5 +147,3 @@ public class SettingsView extends GridPane
         this.lastPane = lastPane;
     }
 }
-
-

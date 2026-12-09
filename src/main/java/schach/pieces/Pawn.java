@@ -66,19 +66,27 @@ public class Pawn extends Piece {
         if (move.getEndPoint().getY() == promotionRank) {
             move.setType(Move.PROMOTION);
         }
-        return canAdvanceOneSquare(step) || canAdvanceTwoSquares(step)
-                || canCaptureDiagonally(step) || canCaptureEnPassant(step);
+        return canAdvanceOneSquare(step)
+                || canAdvanceTwoSquares(step)
+                || canCaptureDiagonally(step)
+                || canCaptureEnPassant(step);
     }
 
     private boolean canAdvanceOneSquare(int step) {
-        return move.fileDelta() == 0 && move.rankDelta() == step && move.getEndPoint().isEmpty();
+        return move.fileDelta() == 0
+                && move.rankDelta() == step
+                && move.getEndPoint().isEmpty();
     }
 
     private boolean canAdvanceTwoSquares(int step) {
         Square start = move.getStartPoint();
         int startingRank = step == WHITE_FORWARD ? 1 : 6;
-        if (hasMoved() || start.getY() != startingRank || move.fileDelta() != 0 || move.rankDelta() != 2 * step
-                || !squares[start.getX()][startingRank + step].isEmpty() || !move.getEndPoint().isEmpty()) {
+        if (hasMoved()
+                || start.getY() != startingRank
+                || move.fileDelta() != 0
+                || move.rankDelta() != 2 * step
+                || !squares[start.getX()][startingRank + step].isEmpty()
+                || !move.getEndPoint().isEmpty()) {
             return false;
         }
         move.setType(Move.DOUBLE_PAWN_PUSH);
@@ -87,17 +95,23 @@ public class Pawn extends Piece {
 
     private boolean canCaptureDiagonally(int step) {
         Square target = move.getEndPoint();
-        return Math.abs(move.fileDelta()) == 1 && move.rankDelta() == step && !target.isEmpty()
-                && move.getStartPoint().getPiece().isColor() != target.getPiece().isColor();
+        return Math.abs(move.fileDelta()) == 1
+                && move.rankDelta() == step
+                && !target.isEmpty()
+                && move.getStartPoint().getPiece().isColor()
+                        != target.getPiece().isColor();
     }
 
     private boolean canCaptureEnPassant(int step) {
         Square start = move.getStartPoint();
         Square end = move.getEndPoint();
-        if (!end.isEmpty() || Board.enPassanteSquare == null
+        if (!end.isEmpty()
+                || Board.enPassanteSquare == null
                 || start.getY() != (step == WHITE_FORWARD ? 4 : 3)
-                || move.rankDelta() != step || Math.abs(move.fileDelta()) != 1
-                || end.getX() != Board.enPassanteSquare.getX() || end.getY() != Board.enPassanteSquare.getY()) {
+                || move.rankDelta() != step
+                || Math.abs(move.fileDelta()) != 1
+                || end.getX() != Board.enPassanteSquare.getX()
+                || end.getY() != Board.enPassanteSquare.getY()) {
             return false;
         }
         Piece captured = squares[end.getX()][start.getY()].getPiece();

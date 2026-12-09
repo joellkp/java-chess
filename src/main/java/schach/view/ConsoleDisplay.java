@@ -1,25 +1,20 @@
 package schach.view;
 
-import schach.Util;
-
-import schach.game.Board;
-import schach.game.Game;
-import schach.game.Square;
-import schach.game.Move;
-import schach.game.GUIMatchModel;
-import schach.game.SaveGame;
-
-import schach.pieces.Queen;
-import schach.pieces.Pawn;
-import schach.pieces.King;
-import schach.pieces.Piece;
-import schach.pieces.Bishop;
-import schach.pieces.Knight;
-
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
+import schach.Util;
+import schach.game.Board;
+import schach.game.GUIMatchModel;
+import schach.game.Game;
+import schach.game.Move;
+import schach.game.SaveGame;
+import schach.game.Square;
+import schach.pieces.Bishop;
+import schach.pieces.King;
+import schach.pieces.Knight;
+import schach.pieces.Pawn;
+import schach.pieces.Piece;
+import schach.pieces.Queen;
 
 /**
  * The display class to display a match in the console.
@@ -29,72 +24,59 @@ import java.util.ResourceBundle;
  * @author joell
  *
  */
-public class ConsoleDisplay
-{
+public class ConsoleDisplay {
 
     /**
      * Displays the board and pieces in the console.
      *
      * @param squares the squares of the board to be displayed
      */
-    public static void displayBoard( Square[][] squares )
-    {
-        for (int y = squares.length-1; y >= 0; y-- )
-        {
-            System.out.print( y + 1 + "  " );
-            for ( int x = 0; x < squares[y].length; x++ )
-            {
-                if ( x != 7 )
-                {
-                    System.out.print( squares[x][y].isEmpty()? "  " : getPieceChar(squares[x][y].getPiece()) + " " );
-                }
-                else
-                {
-                    System.out.println( squares[x][y].isEmpty()? "  " : getPieceChar(squares[x][y].getPiece()) + " " );
+    public static void displayBoard(Square[][] squares) {
+        for (int y = squares.length - 1; y >= 0; y--) {
+            System.out.print(y + 1 + "  ");
+            for (int x = 0; x < squares[y].length; x++) {
+                if (x != 7) {
+                    System.out.print(squares[x][y].isEmpty() ? "  " : getPieceChar(squares[x][y].getPiece()) + " ");
+                } else {
+                    System.out.println(squares[x][y].isEmpty() ? "  " : getPieceChar(squares[x][y].getPiece()) + " ");
                 }
             }
         }
-        System.out.println( "   a b c d e f g h" );
+        System.out.println("   a b c d e f g h");
     }
 
     /**
      * Displays a message which player's turn of current match it is.
      */
-    public static void displayTurnMessage()
-    {
-        System.out.println( Game.languagePack.getString( "turnMessage" )
-                + Game.languagePack.getString( Util.booleanToColorString( Game.currentMatch.getTurn().isColor() ) ) );
+    public static void displayTurnMessage() {
+        System.out.println(Game.languagePack.getString("turnMessage")
+                + Game.languagePack.getString(
+                        Util.booleanToColorString(Game.currentMatch.getTurn().isColor())));
     }
 
     /**
      * Outputs the beaten list with the beaten pieces of the current match.
      */
-    public static void beaten()
-    {
-        if ( Board.BEATEN_PIECES.size() > 0 )
-        {
-            for ( Piece piece: Board.BEATEN_PIECES )
-            {
-                System.out.print( getPieceChar( piece ) + " " );
+    public static void beaten() {
+        if (Board.BEATEN_PIECES.size() > 0) {
+            for (Piece piece : Board.BEATEN_PIECES) {
+                System.out.print(getPieceChar(piece) + " ");
             }
-            System.out.println( " " );
+            System.out.println(" ");
         }
     }
 
     /**
      * Outputs the move list with the moves of the current match in the right order.
      */
-    public static void history()
-    {
-        if ( Game.currentMatch.getHistory().size() > 0 )
-        {
+    public static void history() {
+        if (Game.currentMatch.getHistory().size() > 0) {
             int i = 1;
-            for ( Move move : Game.currentMatch.getHistory() )
-            {
-                System.out.println( Game.languagePack.getString( "move" ) + " " + i + ": "
-                        + Game.languagePack.getString( "player" ) + " "
-                        + Game.languagePack.getString( Util.booleanToColorString( move.isPlayerColor() ) )
-                        + " [" + Util.moveToInput( move ) + "]" );
+            for (Move move : Game.currentMatch.getHistory()) {
+                System.out.println(Game.languagePack.getString("move") + " " + i + ": "
+                        + Game.languagePack.getString("player") + " "
+                        + Game.languagePack.getString(Util.booleanToColorString(move.isPlayerColor()))
+                        + " [" + Util.moveToInput(move) + "]");
                 i++;
             }
         }
@@ -103,103 +85,89 @@ public class ConsoleDisplay
     /**
      * Calls the undo method for each move to get undone and displays the board after undoing all.
      */
-    public static void undo()
-    {
-        try
-        {
+    public static void undo() {
+        try {
             // get amount from string and check if it is correct input
-            int amount = Integer.parseInt( Game.currentMatch.getInput().getCurrentInput().split(" ")[1] );
-            if ( amount >= 1 && amount <= Game.currentMatch.getHistory().size() )
-            {
+            int amount = Integer.parseInt(
+                    Game.currentMatch.getInput().getCurrentInput().split(" ")[1]);
+            if (amount >= 1 && amount <= Game.currentMatch.getHistory().size()) {
 
                 for (int i = 0; i < amount; i++) {
                     Game.currentMatch.undoLastMove();
                 }
-                if ( Game.useClocks ) { GUIMatchModel.swapClock(); }
+                if (Game.useClocks) {
+                    GUIMatchModel.swapClock();
+                }
                 // display board after undoing moves
-                displayBoard( Board.SQUARES );
+                displayBoard(Board.SQUARES);
                 displayTurnMessage();
+            } else {
+                System.out.println(Game.languagePack.getString("invalidAmount")
+                        + Game.currentMatch.getHistory().size());
             }
-            else
-            {
-                System.out.println( Game.languagePack.getString( "invalidAmount" ) + Game.currentMatch.getHistory().size() );
-            }
+        } catch (Exception ignored) {
         }
-        catch ( Exception ignored ) { }
     }
 
     /**
      * Calls the undo method for each move to get undone and displays the board after undoing all.
      */
-    public static void redo()
-    {
-        try
-        {
+    public static void redo() {
+        try {
             // get amount from string and check if it is correct input
-            int amount = Integer.parseInt( Game.currentMatch.getInput().getCurrentInput().split(" ")[1] );
-            if ( amount >= 1 && amount <= Game.currentMatch.getRedoableMoves().size() )
-            {
+            int amount = Integer.parseInt(
+                    Game.currentMatch.getInput().getCurrentInput().split(" ")[1]);
+            if (amount >= 1 && amount <= Game.currentMatch.getRedoableMoves().size()) {
 
                 for (int i = 0; i < amount; i++) {
                     Game.currentMatch.redoLastMove();
                 }
-                if ( Game.useClocks ) { GUIMatchModel.swapClock(); }
+                if (Game.useClocks) {
+                    GUIMatchModel.swapClock();
+                }
                 // display board after undoing moves
-                displayBoard( Board.SQUARES );
+                displayBoard(Board.SQUARES);
                 displayTurnMessage();
+            } else {
+                System.out.println(Game.languagePack.getString("invalidAmount")
+                        + Game.currentMatch.getRedoableMoves().size());
             }
-            else
-            {
-                System.out.println( Game.languagePack.getString( "invalidAmount" ) + Game.currentMatch.getRedoableMoves().size() );
-            }
+        } catch (Exception ignored) {
         }
-        catch ( Exception ignored ) { }
     }
-
 
     /**
      * Displays the current chessclock time of the player who's turn it is.
      */
-    public static void time()
-    {
-        if ( Game.useClocks)
-        {
-            if ( Game.currentMatch.getTurn() == Game.currentMatch.getPlayerOne() )
-            {
-                System.out.println( Game.languagePack.getString( "timeLeft" ) + Game.currentMatch.getPlayerOne().getChessClock().getTimeString() );
+    public static void time() {
+        if (Game.useClocks) {
+            if (Game.currentMatch.getTurn() == Game.currentMatch.getPlayerOne()) {
+                System.out.println(Game.languagePack.getString("timeLeft")
+                        + Game.currentMatch.getPlayerOne().getChessClock().getTimeString());
+            } else {
+                System.out.println(Game.languagePack.getString("timeLeft")
+                        + Game.currentMatch.getPlayerTwo().getChessClock().getTimeString());
             }
-            else
-            {
-                System.out.println( Game.languagePack.getString( "timeLeft" ) + Game.currentMatch.getPlayerTwo().getChessClock().getTimeString() );
-            }
-        }
-        else
-        {
-            System.out.println( Game.languagePack.getString( "clocksDisabled" ) );
+        } else {
+            System.out.println(Game.languagePack.getString("clocksDisabled"));
         }
     }
 
     /**
      * Executes the language command and changes the game language.
      */
-    public static void language()
-    {
+    public static void language() {
         String language = Game.currentMatch.getInput().getCurrentInput().split(" ")[1];
-        if ( language != null && ( language.equalsIgnoreCase("German")
-                || language.equalsIgnoreCase("English")
-                || language.equalsIgnoreCase("Arabic") ) )
-        {
-            if ( language.equalsIgnoreCase("German") )
-            {
-                Game.languagePack = ResourceBundle.getBundle( "language.MessagesBundle", new Locale("de", "DE") );
-            }
-            else if ( language.equalsIgnoreCase("English") )
-            {
-                Game.languagePack = ResourceBundle.getBundle( "language.MessagesBundle", new Locale("en", "US") );
-            }
-            else
-            {
-                Game.languagePack = ResourceBundle.getBundle( "language.MessagesBundle", new Locale("ar", "AE") );
+        if (language != null
+                && (language.equalsIgnoreCase("German")
+                        || language.equalsIgnoreCase("English")
+                        || language.equalsIgnoreCase("Arabic"))) {
+            if (language.equalsIgnoreCase("German")) {
+                Game.languagePack = ResourceBundle.getBundle("language.MessagesBundle", new Locale("de", "DE"));
+            } else if (language.equalsIgnoreCase("English")) {
+                Game.languagePack = ResourceBundle.getBundle("language.MessagesBundle", new Locale("en", "US"));
+            } else {
+                Game.languagePack = ResourceBundle.getBundle("language.MessagesBundle", new Locale("ar", "AE"));
             }
         }
     }
@@ -207,32 +175,30 @@ public class ConsoleDisplay
     /**
      * Executes the save command and creates a savegame file.
      */
-    public static void save()
-    {
-        if ( Game.currentMatch.isActive() )
-        {
+    public static void save() {
+        if (Game.currentMatch.isActive()) {
             try {
-                System.out.println(Game.languagePack.getString("createdSaveGame") + " " + SaveGame.save(Game.currentMatch));
+                System.out.println(
+                        Game.languagePack.getString("createdSaveGame") + " " + SaveGame.save(Game.currentMatch));
             } catch (java.io.IOException e) {
                 System.err.println(e.getMessage());
             }
+        } else {
+            System.out.println(Game.languagePack.getString("noGameRunning"));
         }
-        else { System.out.println( Game.languagePack.getString( "noGameRunning" ) ); }
     }
 
     /**
      * Executes the end command.
      */
-    public static void end()
-    {
+    public static void end() {
         Game.currentMatch.getInput().endMatch();
     }
 
     /**
      * Displays the timer ended message.
      */
-    public static void displayTimerEnd()
-    {
+    public static void displayTimerEnd() {
         System.out.println(Game.currentMatch.timeoutMessage());
     }
 
@@ -252,26 +218,24 @@ public class ConsoleDisplay
      * @param piece the piece
      * @return the char of the piece
      */
-    public static char getPieceChar( Piece piece )
-    {
+    public static char getPieceChar(Piece piece) {
         char ch;
 
-        if ( piece instanceof Bishop ) {
+        if (piece instanceof Bishop) {
             ch = 'B';
-        } else if( piece instanceof King ) {
+        } else if (piece instanceof King) {
             ch = 'K';
-        } else if( piece instanceof Knight ) {
+        } else if (piece instanceof Knight) {
             ch = 'N';
-        } else if( piece instanceof Pawn ) {
+        } else if (piece instanceof Pawn) {
             ch = 'P';
-        } else if( piece instanceof Queen ) {
+        } else if (piece instanceof Queen) {
             ch = 'Q';
         } else {
             ch = 'R';
         }
 
-        if ( piece.isColor() )
-            ch = Character.toLowerCase(ch);
+        if (piece.isColor()) ch = Character.toLowerCase(ch);
 
         return ch;
     }

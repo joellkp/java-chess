@@ -21,24 +21,23 @@ public class ChessApplication extends Application {
      * @param stage the stage for the GUI
      */
     @Override
-    public void start( Stage stage )
-    {
-        stage.getIcons().add( new Image(Util.imageUrl("WhiteQueen.png")) );
+    public void start(Stage stage) {
+        stage.getIcons().add(new Image(Util.imageUrl("WhiteQueen.png")));
 
         MainMenuView mainMenuView = new MainMenuView();
         SettingsView settingsView = new SettingsView();
         NewGameView newGameView = new NewGameView();
         BoardView boardView = new BoardView();
 
-        Scene scene = new Scene( mainMenuView, 1600, 900 );
-        stage.setTitle( "Chess" );
-        scene.getStylesheets().add( getClass().getResource("stylesheet.css").toString() );
-        new MainMenuController( mainMenuView, newGameView, settingsView, scene );
-        new SettingsController( mainMenuView, settingsView, boardView, scene );
-        new NewGameController( mainMenuView, newGameView, settingsView, scene );
-        new BoardController( mainMenuView, settingsView, boardView, scene );
+        Scene scene = new Scene(mainMenuView, 1600, 900);
+        stage.setTitle("Chess");
+        scene.getStylesheets().add(getClass().getResource("stylesheet.css").toString());
+        new MainMenuController(mainMenuView, newGameView, settingsView, scene);
+        new SettingsController(mainMenuView, settingsView, boardView, scene);
+        new NewGameController(mainMenuView, newGameView, settingsView, scene);
+        new BoardController(mainMenuView, settingsView, boardView, scene);
 
-        stage.setScene( scene );
+        stage.setScene(scene);
         stage.show();
     }
 }

@@ -1,18 +1,18 @@
 package schach.controller;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Scanner;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import schach.game.Game;
 import schach.game.Match;
 import schach.game.Player;
 
-import java.util.Scanner;
-
-import static org.junit.jupiter.api.Assertions.*;
-
-/**
- * Test class for console input class
- */
 public class ConsoleInputTest {
 
     public static ConsoleInput input = new ConsoleInput();
@@ -57,8 +57,7 @@ public class ConsoleInputTest {
      * Test method for commandHandler() method.
      */
     @Test
-    public void testCommandHandler()
-    {
+    public void testCommandHandler() {
         Game.currentMatch = new Match(new Player(false, true), new Player(true, true));
         Game.currentMatch.getInput().setScanner(new Scanner("a2-a6\na2-a4\nundo 1"));
         Game.currentMatch.run();
@@ -84,7 +83,8 @@ public class ConsoleInputTest {
         menu.matchStart();
         assertNotNull(Game.currentMatch);
         assertEquals(1, Game.currentMatch.getHistory().size());
-        assertEquals("g2-g4", schach.Util.moveToInput(Game.currentMatch.getHistory().get(0)));
+        assertEquals(
+                "g2-g4", schach.Util.moveToInput(Game.currentMatch.getHistory().get(0)));
         menu.setScanner(new Scanner("1\nn\ne2-e4\nend"));
         menu.matchStart();
         assertNull(Game.currentMatch);

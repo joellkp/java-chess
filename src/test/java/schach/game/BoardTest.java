@@ -1,16 +1,16 @@
 package schach.game;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import schach.pieces.King;
 import schach.pieces.Pawn;
 import schach.pieces.Queen;
 
-import static org.junit.jupiter.api.Assertions.*;
-
-/**
- * Test class for board class
- */
 public class BoardTest {
 
     /**
@@ -27,7 +27,9 @@ public class BoardTest {
     @Test
     public void testCreateBoard() {
         Board.createBoard();
-        assertEquals(Board.SQUARES[0][0].getPiece().getClass(), Board.WHITE_PIECES.get(0).getClass());
+        assertEquals(
+                Board.SQUARES[0][0].getPiece().getClass(),
+                Board.WHITE_PIECES.get(0).getClass());
     }
 
     /**
@@ -35,7 +37,7 @@ public class BoardTest {
      */
     @Test
     public void testCreateSquares() {
-        Square square1 = new Square(1,1);
+        Square square1 = new Square(1, 1);
         Board.createSquares();
         assertEquals(square1.getX(), Board.SQUARES[1][1].getX());
         assertNotEquals(square1.getX(), Board.SQUARES[2][2].getX());
@@ -45,10 +47,10 @@ public class BoardTest {
      * Test method for getKing() method
      */
     @Test
-    public void testGetKing(){
+    public void testGetKing() {
         Board.createBoard();
         Square[][] squares = new Square[4][7];
-        assertEquals(Board.getKing(true,squares).getClass(), King.class);
+        assertEquals(Board.getKing(true, squares).getClass(), King.class);
         assertFalse(Board.getKing(true, squares).isColor());
     }
 
@@ -72,7 +74,4 @@ public class BoardTest {
         copy.createBoardCopy();
         assertNotEquals(Board.SQUARES, copy.getSquaresCopy());
     }
-
-
-
 }

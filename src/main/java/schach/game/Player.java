@@ -1,11 +1,10 @@
 package schach.game;
 
-import schach.Util;
-import schach.pieces.Piece;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import schach.Util;
+import schach.pieces.Piece;
 
 /**
  * A human or computer-controlled side with an optional chess clock.

@@ -4,5 +4,6 @@ module schach {
     requires javafx.fxml;
 
     exports schach;
+
     opens schach;
 }

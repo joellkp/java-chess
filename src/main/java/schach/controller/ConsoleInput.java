@@ -1,22 +1,19 @@
 package schach.controller;
 
-import schach.Util;
-
-import schach.game.Game;
-import schach.game.Match;
-import schach.game.Player;
-import schach.game.SaveGame;
-import schach.game.ChessClock;
-import schach.game.Move;
-import schach.game.Board;
-import schach.view.ConsoleDisplay;
-
-import java.util.Scanner;
-import java.util.Map;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.ArrayList;
-
+import java.util.Map;
+import java.util.Scanner;
+import schach.Util;
+import schach.game.Board;
+import schach.game.ChessClock;
+import schach.game.Game;
+import schach.game.Match;
+import schach.game.Move;
+import schach.game.Player;
+import schach.game.SaveGame;
+import schach.view.ConsoleDisplay;
 
 /**
  * The controller class which awaits and receives console inputs and handles them.
@@ -27,39 +24,37 @@ import java.util.ArrayList;
  * @author joell
  *
  */
-public class ConsoleInput
-{
+public class ConsoleInput {
 
     // Scanner to receive inputs
-    private Scanner scanner = new Scanner( System.in );
+    private Scanner scanner = new Scanner(System.in);
     // static field for current Input
     private String currentInput = "";
     private boolean returnToMenu;
     // Command List
     public static Map<String, Command> commands = new HashMap<>();
     public static final List<Character> charList = new ArrayList<>();
-    static
-    {
-        charList.add( 'Q' );
-        charList.add( 'R' );
-        charList.add( 'B' );
-        charList.add( 'K' );
-        commands.put( "beaten", ConsoleDisplay::beaten ); // "beaten"
-        commands.put( "history", ConsoleDisplay::history ); // "history"
-        commands.put( "undo", ConsoleDisplay::undo ); // "undo [AMOUNT]"
-        commands.put( "redo", ConsoleDisplay::redo ); // "redo [AMOUNT]"
-        commands.put( "time", ConsoleDisplay::time ); // "time"
-        commands.put( "save", ConsoleDisplay::save ); // "save"
-        commands.put( "end", ConsoleDisplay::end ); // "end"
-        commands.put( "language", ConsoleDisplay::language ); // "language [LANGUAGE]"
+
+    static {
+        charList.add('Q');
+        charList.add('R');
+        charList.add('B');
+        charList.add('K');
+        commands.put("beaten", ConsoleDisplay::beaten); // "beaten"
+        commands.put("history", ConsoleDisplay::history); // "history"
+        commands.put("undo", ConsoleDisplay::undo); // "undo [AMOUNT]"
+        commands.put("redo", ConsoleDisplay::redo); // "redo [AMOUNT]"
+        commands.put("time", ConsoleDisplay::time); // "time"
+        commands.put("save", ConsoleDisplay::save); // "save"
+        commands.put("end", ConsoleDisplay::end); // "end"
+        commands.put("language", ConsoleDisplay::language); // "language [LANGUAGE]"
     }
 
     /**
      * Starts the match.
      * Waits for input "Y" to start the match or for input "N" to exit.
      */
-    public void matchStart()
-    {
+    public void matchStart() {
         play(null);
     }
 
@@ -91,30 +86,24 @@ public class ConsoleInput
     }
 
     private void chooseMatch() {
-        System.out.println( Game.languagePack.getString( "chooseMode" ) + "\n"
-                + Game.languagePack.getString( "chooseModeOne" ) + "\n"
-                + Game.languagePack.getString( "chooseModeTwo" ) + "\n"
-                + Game.languagePack.getString( "chooseModeThree" ) );
-        do { currentInput = scanner.nextLine(); }
-        while ( currentInput == null || !(currentInput.equals( "1" ) || currentInput.equals( "2" ) || currentInput.equals( "3" ) ) );
+        System.out.println(Game.languagePack.getString("chooseMode") + "\n"
+                + Game.languagePack.getString("chooseModeOne") + "\n"
+                + Game.languagePack.getString("chooseModeTwo") + "\n"
+                + Game.languagePack.getString("chooseModeThree"));
+        do {
+            currentInput = scanner.nextLine();
+        } while (currentInput == null
+                || !(currentInput.equals("1") || currentInput.equals("2") || currentInput.equals("3")));
 
-        if ( currentInput.equals( "1" ) )
-        {
-            Game.currentMatch = new Match(
-                    new Player( Util.WHITE, true ),
-                    new Player( Util.BLACK, true ) );
+        if (currentInput.equals("1")) {
+            Game.currentMatch = new Match(new Player(Util.WHITE, true), new Player(Util.BLACK, true));
             setUpClocks();
-        }
-        else if ( currentInput.equals( "2" ) )
-        {
+        } else if (currentInput.equals("2")) {
             computerMatchStart();
             setUpClocks();
-        }
-        else
-        {
-            System.out.println( Game.languagePack.getString( "enterFileName" ) );
-            do
-            {
+        } else {
+            System.out.println(Game.languagePack.getString("enterFileName"));
+            do {
                 currentInput = scanner.nextLine();
                 String fileName = currentInput + ".savegame";
                 try {
@@ -123,8 +112,7 @@ public class ConsoleInput
                 } catch (java.io.IOException e) {
                     System.err.println(e.getMessage());
                 }
-            }
-            while (true);
+            } while (true);
         }
 
         this.currentInput = null;
@@ -133,48 +121,41 @@ public class ConsoleInput
     /**
      * Sets up a game vs the AI in the console.
      */
-    public void computerMatchStart()
-    {
+    public void computerMatchStart() {
         currentInput = null;
-        System.out.println( Game.languagePack.getString( "chooseColor" ) + "\n"
-                + Game.languagePack.getString( "chooseColorOne" ) + "\n"
-                + Game.languagePack.getString( "chooseColorTwo" ) );
-        do { currentInput = scanner.nextLine(); }
-        while ( currentInput == null || !(currentInput.equals( "1" ) || currentInput.equals( "2" ) ) );
+        System.out.println(Game.languagePack.getString("chooseColor") + "\n"
+                + Game.languagePack.getString("chooseColorOne") + "\n"
+                + Game.languagePack.getString("chooseColorTwo"));
+        do {
+            currentInput = scanner.nextLine();
+        } while (currentInput == null || !(currentInput.equals("1") || currentInput.equals("2")));
 
-        if ( currentInput.equals( "1" ) )
-        {
-            Game.currentMatch = new Match(
-                    new Player( Util.WHITE, true ),
-                    new Player( Util.BLACK, false ) );
-        }
-        else {
-            Game.currentMatch = new Match(
-                    new Player( Util.BLACK, true ),
-                    new Player( Util.WHITE, false ) );
+        if (currentInput.equals("1")) {
+            Game.currentMatch = new Match(new Player(Util.WHITE, true), new Player(Util.BLACK, false));
+        } else {
+            Game.currentMatch = new Match(new Player(Util.BLACK, true), new Player(Util.WHITE, false));
         }
     }
 
     /**
      * Method which sets up the clocks for starting a new match in the console.
      */
-    public void setUpClocks()
-    {
-        System.out.println( Game.languagePack.getString( "clocks" ) + "\n"
-                + Game.languagePack.getString( "yes" ) + "\n"
-                + Game.languagePack.getString( "no" ) );
-        do { currentInput = scanner.nextLine(); }
-        while ( currentInput == null || !(currentInput.equals( "y" ) || currentInput.equals( "n" ) ) );
+    public void setUpClocks() {
+        System.out.println(Game.languagePack.getString("clocks") + "\n"
+                + Game.languagePack.getString("yes") + "\n"
+                + Game.languagePack.getString("no"));
+        do {
+            currentInput = scanner.nextLine();
+        } while (currentInput == null || !(currentInput.equals("y") || currentInput.equals("n")));
 
-        if ( currentInput.equals( "y" ) )
-        {
+        if (currentInput.equals("y")) {
             Game.useClocks = true;
-            System.out.println( Game.languagePack.getString( "enterClockDuration" )
-                    + " " + Game.languagePack.getString( "playerOne" ) + " [mm:ss]:" );
-            giveClock( Game.currentMatch.getPlayerOne() );
-            System.out.println( Game.languagePack.getString( "enterClockDuration" )
-                    + " " + Game.languagePack.getString( "playerTwo" ) + " [mm:ss]:" );
-            giveClock( Game.currentMatch.getPlayerTwo() );
+            System.out.println(Game.languagePack.getString("enterClockDuration") + " "
+                    + Game.languagePack.getString("playerOne") + " [mm:ss]:");
+            giveClock(Game.currentMatch.getPlayerOne());
+            System.out.println(Game.languagePack.getString("enterClockDuration") + " "
+                    + Game.languagePack.getString("playerTwo") + " [mm:ss]:");
+            giveClock(Game.currentMatch.getPlayerTwo());
         }
     }
 
@@ -183,22 +164,20 @@ public class ConsoleInput
      *
      * @param player the player of the chessclock
      */
-    public void giveClock( Player player )
-    {
+    public void giveClock(Player player) {
         currentInput = null;
-        do { currentInput = scanner.nextLine(); }
-        while ( !( currentInput.length() == 5
-                && Character.isDigit( currentInput.charAt(0) )
-                && Character.isDigit( currentInput.charAt(1) )
-                && currentInput.charAt( 2 ) == ':'
-                && Character.isDigit( currentInput.charAt(3) )
-                && Character.isDigit( currentInput.charAt(4) ) ) );
+        do {
+            currentInput = scanner.nextLine();
+        } while (!(currentInput.length() == 5
+                && Character.isDigit(currentInput.charAt(0))
+                && Character.isDigit(currentInput.charAt(1))
+                && currentInput.charAt(2) == ':'
+                && Character.isDigit(currentInput.charAt(3))
+                && Character.isDigit(currentInput.charAt(4))));
 
-        String[] times = currentInput.split( ":" );
-        player.setChessClock( new ChessClock( Integer.parseInt( times[0] ), Integer.parseInt( times[1] ) ) );
+        String[] times = currentInput.split(":");
+        player.setChessClock(new ChessClock(Integer.parseInt(times[0]), Integer.parseInt(times[1])));
     }
-
-
 
     /**
      * Waits for input when the game is running.
@@ -227,21 +206,24 @@ public class ConsoleInput
      *
      * @return true if command is valid, else false
      */
-    public boolean commandHandler()
-    {
+    public boolean commandHandler() {
         String s = this.currentInput;
 
-        if ( s.contains("-") )
-        {
-            Move move = Util.stringToMove(s, Board.SQUARES, Game.currentMatch.getTurn().isColor());
+        if (s.contains("-")) {
+            Move move = Util.stringToMove(
+                    s, Board.SQUARES, Game.currentMatch.getTurn().isColor());
 
-            if ( Game.currentMatch.moveHandler( move, false ) ) { return true; }
-            else { System.out.println("!" + Game.languagePack.getString( "moveNotAllowed" ) ); }
-        }
-        else
-        {
-            try { commands.get(currentInput.split( " " )[0]).execute(); }
-            catch (Exception ignored) { System.out.println( Game.languagePack.getString( "invalidInput" ) ); }
+            if (Game.currentMatch.moveHandler(move, false)) {
+                return true;
+            } else {
+                System.out.println("!" + Game.languagePack.getString("moveNotAllowed"));
+            }
+        } else {
+            try {
+                commands.get(currentInput.split(" ")[0]).execute();
+            } catch (Exception ignored) {
+                System.out.println(Game.languagePack.getString("invalidInput"));
+            }
         }
 
         return false;
@@ -252,14 +234,13 @@ public class ConsoleInput
      *
      * @return true if input is empty
      */
-    public boolean isEmptyInput()
-    {
-        if ( currentInput.equals("") || currentInput.equals(" ") )
-        {
-            System.out.println("!" + Game.languagePack.getString( "invalidMove" ) );
+    public boolean isEmptyInput() {
+        if (currentInput.equals("") || currentInput.equals(" ")) {
+            System.out.println("!" + Game.languagePack.getString("invalidMove"));
             return true;
+        } else {
+            return false;
         }
-        else { return false; }
     }
 
     /**
@@ -268,14 +249,15 @@ public class ConsoleInput
      *
      * @return true if syntax is correct
      */
-    public boolean isValidInput()
-    {
+    public boolean isValidInput() {
         try {
-            if ( isCommand( currentInput ) || isMove() ) { return true; }
+            if (isCommand(currentInput) || isMove()) {
+                return true;
+            }
+        } catch (Throwable ignored) {
         }
-        catch (Throwable ignored) { }
 
-        System.out.println("!" + Game.languagePack.getString( "invalidMove" ) );
+        System.out.println("!" + Game.languagePack.getString("invalidMove"));
         return false;
     }
 
@@ -285,10 +267,12 @@ public class ConsoleInput
      * @param input the current input
      * @return true if currentInput is a command
      */
-    public boolean isCommand( String input )
-    {
-        try { return commands.containsKey( input.split(" ")[0] ); }
-        catch (Throwable ignored) { return false; }
+    public boolean isCommand(String input) {
+        try {
+            return commands.containsKey(input.split(" ")[0]);
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     /**
@@ -296,18 +280,18 @@ public class ConsoleInput
      *
      * @return true if currentInput is a move
      */
-    public boolean isMove()
-    {
-        try
-        {
-            return Util.isValidChar( currentInput.charAt(0) )
-                    && Util.isValidChar( currentInput.charAt(3) )
-                    && Util.isValidNum( currentInput.charAt(1) )
-                    && Util.isValidNum( currentInput.charAt(4) )
+    public boolean isMove() {
+        try {
+            return Util.isValidChar(currentInput.charAt(0))
+                    && Util.isValidChar(currentInput.charAt(3))
+                    && Util.isValidNum(currentInput.charAt(1))
+                    && Util.isValidNum(currentInput.charAt(4))
                     && currentInput.charAt(2) == '-'
-                    && ( currentInput.length() == 5 || currentInput.length() == 6 && charList.contains( currentInput.charAt(5) ) );
+                    && (currentInput.length() == 5
+                            || currentInput.length() == 6 && charList.contains(currentInput.charAt(5)));
+        } catch (Throwable ignored) {
+            return false;
         }
-        catch (Throwable ignored) { return false; }
     }
 
     /**
@@ -315,8 +299,7 @@ public class ConsoleInput
      *
      * @return the current input
      */
-    public String getCurrentInput()
-    {
+    public String getCurrentInput() {
         return currentInput;
     }
 
@@ -325,8 +308,7 @@ public class ConsoleInput
      *
      * @param currentInput sets the current input
      */
-    public void setCurrentInput( String currentInput )
-    {
+    public void setCurrentInput(String currentInput) {
         this.currentInput = currentInput;
     }
 
@@ -335,8 +317,7 @@ public class ConsoleInput
      *
      * @param scanner the scanner object
      */
-    public void setScanner( Scanner scanner )
-    {
+    public void setScanner(Scanner scanner) {
         this.scanner = scanner;
     }
 }

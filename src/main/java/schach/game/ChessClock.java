@@ -1,5 +1,8 @@
 package schach.game;
 
+import java.time.Duration;
+import java.util.Timer;
+import java.util.TimerTask;
 import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -8,10 +11,6 @@ import javafx.beans.property.StringProperty;
 import javafx.scene.control.Label;
 import javafx.scene.input.ScrollEvent;
 import schach.view.ConsoleDisplay;
-
-import java.time.Duration;
-import java.util.Timer;
-import java.util.TimerTask;
 
 /**
  * A Chessclock class which is usable in the GUI and console. This clock uses a task which runs each second to
@@ -52,12 +51,16 @@ public class ChessClock {
         if (timer != null) return;
         timer = new Timer("Chess clock", true);
         boolean graphical = label != null;
-        timer.scheduleAtFixedRate(new TimerTask() {
-            @Override public void run() {
-                if (graphical) Platform.runLater(ChessClock.this::tick);
-                else tick();
-            }
-        }, 1000, 1000);
+        timer.scheduleAtFixedRate(
+                new TimerTask() {
+                    @Override
+                    public void run() {
+                        if (graphical) Platform.runLater(ChessClock.this::tick);
+                        else tick();
+                    }
+                },
+                1000,
+                1000);
     }
 
     private void tick() {
@@ -78,24 +81,21 @@ public class ChessClock {
     /**
      * Runs the clock and decreases the duration each second if task started.
      */
-    public void run()
-    {
+    public void run() {
         this.active = true;
     }
 
     /**
      * Pauses the clock but keeps the task running.
      */
-    public void pause()
-    {
+    public void pause() {
         this.active = false;
     }
 
     /**
      * Ends the clock and task so it can't be used again. (Used for reset)
      */
-    public void stop()
-    {
+    public void stop() {
         this.active = false;
         if (timer != null) timer.cancel();
     }
@@ -105,28 +105,26 @@ public class ChessClock {
      *
      * @param event the scroll event
      */
-    public void adjustStartingTime( ScrollEvent event )
-    {
+    public void adjustStartingTime(ScrollEvent event) {
         ChessClock clock = this;
-        if ( event.getDeltaY() > 0)
-        {
-            if ( clock.getDuration().toSecondsPart() >= 30 && clock.getDuration().toMinutesPart() < 60 )
-            {
+        if (event.getDeltaY() > 0) {
+            if (clock.getDuration().toSecondsPart() >= 30 && clock.getDuration().toMinutesPart() < 60) {
                 clock.setDuration(clock.getDuration().plusMinutes(1));
                 clock.setSeconds(0);
+            } else {
+                clock.setSeconds(30);
             }
-            else { clock.setSeconds(30); }
-        }
-        else
-        {
-            if ( clock.getDuration().toSecondsPart() > 30 ) { clock.setSeconds(30); }
-            else if ( clock.getDuration().toSecondsPart() > 0 && clock.getDuration().toMinutesPart() > 0 )
-            {
-                if ( clock.getDuration().toMinutesPart() == 0 ) { clock.setSeconds(1); }
-                else { clock.setSeconds(0); }
-            }
-            else if ( clock.getDuration().toMinutesPart() > 0 )
-            {
+        } else {
+            if (clock.getDuration().toSecondsPart() > 30) {
+                clock.setSeconds(30);
+            } else if (clock.getDuration().toSecondsPart() > 0
+                    && clock.getDuration().toMinutesPart() > 0) {
+                if (clock.getDuration().toMinutesPart() == 0) {
+                    clock.setSeconds(1);
+                } else {
+                    clock.setSeconds(0);
+                }
+            } else if (clock.getDuration().toMinutesPart() > 0) {
                 clock.setDuration(clock.getDuration().minusMinutes(1));
                 clock.setSeconds(30);
             }
@@ -140,8 +138,7 @@ public class ChessClock {
      * @param duration the duration to be transformed
      * @return the duration in string format (digital clock format)
      */
-    public static String durationToStringFormat( Duration duration )
-    {
+    public static String durationToStringFormat(Duration duration) {
         return String.format("%02d:%02d", duration.toMinutes(), duration.toSecondsPart());
     }
 
@@ -150,10 +147,9 @@ public class ChessClock {
      *
      * @param minutes the minute amount
      */
-    public void setMinutes( int minutes )
-    {
-        duration = duration.minusMinutes( duration.toMinutesPart() );
-        duration = duration.plusMinutes( minutes );
+    public void setMinutes(int minutes) {
+        duration = duration.minusMinutes(duration.toMinutesPart());
+        duration = duration.plusMinutes(minutes);
     }
 
     /**
@@ -161,10 +157,9 @@ public class ChessClock {
      *
      * @param seconds the second amount
      */
-    public void setSeconds( int seconds )
-    {
-        duration = duration.minusSeconds( duration.toSecondsPart() );
-        duration = duration.plusSeconds( seconds );
+    public void setSeconds(int seconds) {
+        duration = duration.minusSeconds(duration.toSecondsPart());
+        duration = duration.plusSeconds(seconds);
     }
 
     /**
@@ -172,8 +167,7 @@ public class ChessClock {
      *
      * @return the active status
      */
-    public boolean isActive()
-    {
+    public boolean isActive() {
         return active;
     }
 
@@ -182,8 +176,7 @@ public class ChessClock {
      *
      * @param active the active status to be set
      */
-    public void setActive(boolean active)
-    {
+    public void setActive(boolean active) {
         this.active = active;
     }
 
@@ -192,8 +185,7 @@ public class ChessClock {
      *
      * @return the time string
      */
-    public String getTimeString()
-    {
+    public String getTimeString() {
         return durationToStringFormat(duration);
     }
 
@@ -202,8 +194,7 @@ public class ChessClock {
      *
      * @return the time string property
      */
-    public StringProperty timeStringProperty()
-    {
+    public StringProperty timeStringProperty() {
         return timeString;
     }
 
@@ -212,8 +203,7 @@ public class ChessClock {
      *
      * @return the current duration of the clock
      */
-    public Duration getDuration()
-    {
+    public Duration getDuration() {
         return duration;
     }
 
@@ -222,8 +212,7 @@ public class ChessClock {
      *
      * @param duration the clock's duration to be set
      */
-    public void setDuration(Duration duration)
-    {
+    public void setDuration(Duration duration) {
         this.duration = duration;
     }
 
@@ -232,8 +221,7 @@ public class ChessClock {
      *
      * @return the ended property of the clock
      */
-    public BooleanProperty endedProperty()
-    {
+    public BooleanProperty endedProperty() {
         return ended;
     }
 }

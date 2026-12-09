@@ -1,9 +1,8 @@
 package schach.game;
 
-import schach.pieces.Piece;
-
 import java.util.Locale;
 import java.util.ResourceBundle;
+import schach.pieces.Piece;
 
 /**
  * The game class which contains information about the settings, the current match and if the GUI is used.
@@ -13,8 +12,7 @@ import java.util.ResourceBundle;
  * @author joell
  *
  */
-public class Game
-{
+public class Game {
 
     public static Match currentMatch;
     public static boolean useGUI = true;
@@ -24,21 +22,20 @@ public class Game
     public static boolean settingShowCheck = true;
     public static boolean settingHighlightSquares = true;
     public static boolean settingSelectOnePiece = false;
-    public static ResourceBundle languagePack = ResourceBundle.getBundle("language.MessagesBundle", new Locale("en", "US"));
-
+    public static ResourceBundle languagePack =
+            ResourceBundle.getBundle("language.MessagesBundle", new Locale("en", "US"));
 
     /**
      * Resets everything to default.
      */
-    public static void reset()
-    {
-        if ( currentMatch != null) {
-            if ( currentMatch.getPlayerOne() != null && currentMatch.getPlayerOne().getChessClock() != null )
-            {
+    public static void reset() {
+        if (currentMatch != null) {
+            if (currentMatch.getPlayerOne() != null
+                    && currentMatch.getPlayerOne().getChessClock() != null) {
                 currentMatch.getPlayerOne().getChessClock().stop();
             }
-            if ( currentMatch.getPlayerTwo() != null && currentMatch.getPlayerTwo().getChessClock() != null )
-            {
+            if (currentMatch.getPlayerTwo() != null
+                    && currentMatch.getPlayerTwo().getChessClock() != null) {
                 currentMatch.getPlayerTwo().getChessClock().stop();
             }
             currentMatch = null;
@@ -48,5 +45,4 @@ public class Game
         Piece.move = null;
         Piece.squares = null;
     }
-
 }

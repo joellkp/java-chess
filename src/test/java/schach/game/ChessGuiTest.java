@@ -1,5 +1,17 @@
 package schach.game;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Path;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -17,18 +29,12 @@ import schach.view.MainMenuView;
 import schach.view.NewGameView;
 import schach.view.SettingsView;
 
-import java.nio.file.Path;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.FutureTask;
-import java.util.concurrent.TimeUnit;
-
-import static org.junit.jupiter.api.Assertions.*;
-
 public class ChessGuiTest {
-    @TempDir public Path temp;
+    @TempDir
+    public Path temp;
 
-    @BeforeAll public static void startJavaFx() {
+    @BeforeAll
+    public static void startJavaFx() {
         Platform.startup(() -> Platform.setImplicitExit(false));
     }
 
@@ -38,7 +44,8 @@ public class ChessGuiTest {
         return call.get(10, TimeUnit.SECONDS);
     }
 
-    @AfterEach public void stopClocks() throws Exception {
+    @AfterEach
+    public void stopClocks() throws Exception {
         onFx(() -> {
             Game.reset();
             Game.useGUI = true;
@@ -69,8 +76,11 @@ public class ChessGuiTest {
     }
 
     private static Button at(BoardView board, int file, int rank) {
-        return board.getSquaresPane().getChildren().stream().map(Button.class::cast)
-                .filter(b -> (file + " " + rank).equals(b.getId())).findFirst().orElseThrow();
+        return board.getSquaresPane().getChildren().stream()
+                .map(Button.class::cast)
+                .filter(b -> (file + " " + rank).equals(b.getId()))
+                .findFirst()
+                .orElseThrow();
     }
 
     private static void clickMove(BoardView board, String from, String to) {
@@ -83,10 +93,14 @@ public class ChessGuiTest {
             final int index = i;
             String file = String.valueOf((char) ((black ? 'h' : 'a') + (black ? -i : i)));
             String rank = String.valueOf(black ? i + 1 : 8 - i);
-            assertTrue(board.getChildren().stream().anyMatch(n -> n instanceof Label
-                    && n.getLayoutX() == 340 + 80 * index && ((Label)n).getText().equals(file)));
-            assertTrue(board.getChildren().stream().anyMatch(n -> n instanceof Label
-                    && n.getLayoutY() == 140 + 80 * index && ((Label)n).getText().equals(rank)));
+            assertTrue(board.getChildren().stream()
+                    .anyMatch(n -> n instanceof Label
+                            && n.getLayoutX() == 340 + 80 * index
+                            && ((Label) n).getText().equals(file)));
+            assertTrue(board.getChildren().stream()
+                    .anyMatch(n -> n instanceof Label
+                            && n.getLayoutY() == 140 + 80 * index
+                            && ((Label) n).getText().equals(rank)));
         }
     }
 
@@ -97,7 +111,8 @@ public class ChessGuiTest {
         assertTrue(cell.getStyle().contains(dark ? "#484848" : "white"));
     }
 
-    @Test public void boardRotatesPiecesAndCoordinatesTogether() throws Exception {
+    @Test
+    public void boardRotatesPiecesAndCoordinatesTogether() throws Exception {
         onFx(() -> {
             Match match = game(false, 0);
             Game.settingRotateBoard = true;
@@ -120,7 +135,8 @@ public class ChessGuiTest {
         });
     }
 
-    @Test public void pauseCanResumePlayButCannotResumeCheckmateOrRedoMate() throws Exception {
+    @Test
+    public void pauseCanResumePlayButCannotResumeCheckmateOrRedoMate() throws Exception {
         onFx(() -> {
             Match match = game(false, 30);
             BoardView board = showBoard();
@@ -148,7 +164,8 @@ public class ChessGuiTest {
         });
     }
 
-    @Test public void expirationSurvivesGuiSaveReloadAndRejectsMoves() throws Exception {
+    @Test
+    public void expirationSurvivesGuiSaveReloadAndRejectsMoves() throws Exception {
         CountDownLatch ended = new CountDownLatch(1);
         BoardView live = onFx(() -> {
             Match match = game(false, 1);
@@ -176,7 +193,8 @@ public class ChessGuiTest {
         });
     }
 
-    @Test public void returningFromSettingsReflectsClockExpiryAndOrientationChange() throws Exception {
+    @Test
+    public void returningFromSettingsReflectsClockExpiryAndOrientationChange() throws Exception {
         CountDownLatch ended = new CountDownLatch(1);
         Scene scene = onFx(() -> {
             Match match = game(false, 30);
@@ -199,8 +217,8 @@ public class ChessGuiTest {
         });
         assertTrue(ended.await(6, TimeUnit.SECONDS));
         onFx(() -> {
-            ((SettingsView)scene.getRoot()).getBtnGame().fire();
-            BoardView board = (BoardView)scene.getRoot();
+            ((SettingsView) scene.getRoot()).getBtnGame().fire();
+            BoardView board = (BoardView) scene.getRoot();
             assertTrue(board.getStatusLabel().isVisible());
             assertTrue(board.getStatusLabel().getText().contains("White wins"));
             assertTrue(board.getPauseClock().isDisabled());
@@ -210,7 +228,8 @@ public class ChessGuiTest {
         });
     }
 
-    @Test public void resumeCannotReactivateStalemate() throws Exception {
+    @Test
+    public void resumeCannotReactivateStalemate() throws Exception {
         onFx(() -> {
             Match match = game(false, 30);
             for (Square[] file : Board.SQUARES) for (Square square : file) square.removePiece();
@@ -237,7 +256,8 @@ public class ChessGuiTest {
         });
     }
 
-    @Test public void secondGameUsesTheStillCheckedClockControl() throws Exception {
+    @Test
+    public void secondGameUsesTheStillCheckedClockControl() throws Exception {
         onFx(() -> {
             MainMenuView menu = new MainMenuView();
             NewGameView form = new NewGameView();
@@ -249,9 +269,10 @@ public class ChessGuiTest {
                 scene.setRoot(form);
                 assertTrue(form.getUseClocks().isSelected());
                 form.getBtnStart().fire();
-                BoardView board = (BoardView)scene.getRoot();
+                BoardView board = (BoardView) scene.getRoot();
                 assertTrue(Game.useClocks);
-                assertTrue(board.getChildren().contains(Game.currentMatch.getTurn().getChessClock().getLabel()));
+                assertTrue(board.getChildren()
+                        .contains(Game.currentMatch.getTurn().getChessClock().getLabel()));
                 assertTrue(Game.currentMatch.getTurn().getChessClock().isActive());
                 board.getBtnExitGame().fire();
             }
@@ -259,7 +280,8 @@ public class ChessGuiTest {
         });
     }
 
-    @Test public void undoAgainstTheComputerRestoresAHumanDecision() throws Exception {
+    @Test
+    public void undoAgainstTheComputerRestoresAHumanDecision() throws Exception {
         onFx(() -> {
             Match match = game(true, 0);
             BoardView board = showBoard();

@@ -3,8 +3,7 @@ package schach.controller;
 /**
  * Functional interface for commands.
  */
-public interface Command
-{
+public interface Command {
 
     /**
      * Executes the command.

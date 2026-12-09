@@ -1,16 +1,15 @@
 package schach.game;
 
-import schach.Util;
-import schach.pieces.Bishop;
-import schach.pieces.Pawn;
-import schach.pieces.Piece;
-import schach.pieces.Rook;
-import schach.pieces.Knight;
-import schach.pieces.Queen;
-import schach.pieces.King;
-
 import java.util.ArrayList;
 import java.util.List;
+import schach.Util;
+import schach.pieces.Bishop;
+import schach.pieces.King;
+import schach.pieces.Knight;
+import schach.pieces.Pawn;
+import schach.pieces.Piece;
+import schach.pieces.Queen;
+import schach.pieces.Rook;
 
 /**
  * The board class which contains the game's squares and lists about the match's pieces.
@@ -20,8 +19,7 @@ import java.util.List;
  * @author joell
  *
  */
-public class Board
-{
+public class Board {
 
     public static final Square[][] SQUARES = new Square[8][8];
     public static final List<Piece> WHITE_PIECES = new ArrayList<>();
@@ -32,35 +30,32 @@ public class Board
     public static Square enPassanteSquare;
     private final Square[][] squaresCopy = new Square[8][8];
 
-    static
-    {
+    static {
         createSquares(); // Initialize the squares on the board
-        WHITE_KING = new King( SQUARES[4][0], Util.WHITE );
-        BLACK_KING = new King( SQUARES[4][7], Util.BLACK );
+        WHITE_KING = new King(SQUARES[4][0], Util.WHITE);
+        BLACK_KING = new King(SQUARES[4][7], Util.BLACK);
     }
 
     /**
      * Constructor for board class.
      * Only usage for creating simulation boards. Don't use it for the global board!
      */
-    public Board() { }
+    public Board() {}
 
     /**
      * Creates the game's public board.
      */
-    public static void createBoard()
-    {
+    public static void createBoard() {
         reset();
         createPieces();
-        addPieces( SQUARES, WHITE_PIECES, Util.WHITE );
-        addPieces( SQUARES, BLACK_PIECES, Util.BLACK );
+        addPieces(SQUARES, WHITE_PIECES, Util.WHITE);
+        addPieces(SQUARES, BLACK_PIECES, Util.BLACK);
     }
 
     /**
      * Creates board out of squares and sets it empty.
      */
-    public static void createSquares()
-    {
+    public static void createSquares() {
         for (int file = 0; file < SQUARES.length; file++) {
             for (int rank = 0; rank < SQUARES[file].length; rank++) {
                 boolean dark = (file + rank) % 2 == 0;
@@ -72,8 +67,7 @@ public class Board
     /**
      * Creates pieces on board when game is starting.
      */
-    public static void createPieces()
-    {
+    public static void createPieces() {
         setUpSide(Util.WHITE, 0, 1, WHITE_KING);
         setUpSide(Util.BLACK, 7, 6, BLACK_KING);
     }
@@ -105,8 +99,7 @@ public class Board
      * @param pieces the list to be filled
      * @param color the chosen color
      */
-    public static void addPieces( Square[][] squares, List<Piece> pieces, boolean color )
-    {
+    public static void addPieces(Square[][] squares, List<Piece> pieces, boolean color) {
         for (int file = squares.length - 1; file >= 0; file--) {
             for (Square square : squares[file]) {
                 if (square == null || square.isEmpty()) {
@@ -123,18 +116,16 @@ public class Board
     /**
      * Creates a complete copy of the current match's board and creates new objects for each square and piece.
      */
-    public void createBoardCopy()
-    {
+    public void createBoardCopy() {
         createBoardCopy(SQUARES);
     }
 
     void createBoardCopy(Square[][] source) {
-        for ( int x = 0; x < source.length; x++ ) {
-            for ( int y = 0; y < source[x].length; y++ ) {
+        for (int x = 0; x < source.length; x++) {
+            for (int y = 0; y < source[x].length; y++) {
                 squaresCopy[x][y] = new Square(source[x][y]);
             }
         }
-
     }
 
     /**
@@ -144,38 +135,34 @@ public class Board
      * @param squares the squares the king is in
      * @return the wanted king
      */
-    public static Piece getKing( boolean color, Square[][] squares )
-    {
-        if ( Board.SQUARES == squares) { return color ? BLACK_KING : WHITE_KING; }
-        try
-        {
-            for ( Square[] square : squares )
-            {
-                for ( Square sq : square )
-                {
-                    if ( !sq.isEmpty() && sq.getPiece() instanceof King && sq.getPiece().isColor() == color )
-                        return sq.getPiece();
+    public static Piece getKing(boolean color, Square[][] squares) {
+        if (Board.SQUARES == squares) {
+            return color ? BLACK_KING : WHITE_KING;
+        }
+        try {
+            for (Square[] square : squares) {
+                for (Square sq : square) {
+                    if (!sq.isEmpty()
+                            && sq.getPiece() instanceof King
+                            && sq.getPiece().isColor() == color) return sq.getPiece();
                 }
             }
+        } catch (Throwable ignored) {
         }
-        catch (Throwable ignored) { }
-        return new King( SQUARES[0][0], Util.WHITE );
+        return new King(SQUARES[0][0], Util.WHITE);
     }
 
     /**
-     * Checks if a piece list contains a certain piece by his class which indicates that the piece is still on the board.
+     * Checks whether a piece of the given class is still on the board for this color.
      *
      * @param color color of the piece
      * @param pieceClass the class of the piece
      * @return true if the list contains the piece
      */
-    public static boolean listContains( boolean color, Class<?> pieceClass )
-    {
+    public static boolean listContains(boolean color, Class<?> pieceClass) {
         List<Piece> pieces = color ? BLACK_PIECES : WHITE_PIECES;
-        for ( Piece p : pieces )
-        {
-            if ( p.getClass().equals(pieceClass) )
-                return true;
+        for (Piece p : pieces) {
+            if (p.getClass().equals(pieceClass)) return true;
         }
         return false;
     }
@@ -186,8 +173,7 @@ public class Board
      * @param piece the piece to be replaced
      * @param replacement the replacement piece
      */
-    public static void replacePiece( Piece piece, Piece replacement )
-    {
+    public static void replacePiece(Piece piece, Piece replacement) {
         List<Piece> pieces = piece.isColor() ? BLACK_PIECES : WHITE_PIECES;
         pieces.remove(piece);
         pieces.add(replacement);
@@ -227,17 +213,16 @@ public class Board
         };
     }
 
-    public static void reset()
-    {
+    public static void reset() {
         createSquares();
         WHITE_PIECES.clear();
         BLACK_PIECES.clear();
         BEATEN_PIECES.clear();
         enPassanteSquare = null;
         WHITE_KING.setSquare(Board.SQUARES[4][0]);
-        WHITE_KING.setMoved( false );
+        WHITE_KING.setMoved(false);
         BLACK_KING.setSquare(Board.SQUARES[4][7]);
-        BLACK_KING.setMoved( false );
+        BLACK_KING.setMoved(false);
     }
 
     /**
@@ -245,8 +230,7 @@ public class Board
      *
      * @return squaresCopy array
      */
-    public Square[][] getSquaresCopy()
-    {
+    public Square[][] getSquaresCopy() {
         return squaresCopy;
     }
 }

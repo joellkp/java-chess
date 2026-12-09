@@ -1,10 +1,9 @@
 package schach.pieces;
 
-import schach.game.Move;
-import schach.game.Square;
-
 import java.util.ArrayList;
 import java.util.List;
+import schach.game.Move;
+import schach.game.Square;
 
 /**
  * Movement rules and board state shared by all six piece types.
@@ -23,7 +22,7 @@ public abstract class Piece {
     /**
      * Default constructor of a piece.
      */
-    public Piece() { }
+    public Piece() {}
 
     public Piece(Square square, boolean color) {
         this.square = square;

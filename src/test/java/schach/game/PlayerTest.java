@@ -1,14 +1,13 @@
 package schach.game;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import schach.pieces.Pawn;
 
-import static org.junit.jupiter.api.Assertions.*;
-
-/**
- * Test class for player class
- */
 public class PlayerTest {
     /**
      * Resets the game after each test
@@ -40,10 +39,10 @@ public class PlayerTest {
      */
     @Test
     public void testIsColor() {
-        Player Player1 = new Player(true, true );
-        Player Player2 = new Player(false, true );
-        assertTrue(Player1.isColor());
-        assertFalse(Player2.isColor());
+        Player player1 = new Player(true, true);
+        Player player2 = new Player(false, true);
+        assertTrue(player1.isColor());
+        assertFalse(player2.isColor());
     }
 
     /**
@@ -51,12 +50,12 @@ public class PlayerTest {
      */
     @Test
     public void testSetColor() {
-        Player Player1 = new Player(true, true );
-        Player Player2 = new Player(false, true );
-        Player1.setColor(false);
-        Player2.setColor(true);
-        assertTrue(Player2.isColor());
-        assertFalse(Player1.isColor());
+        Player player1 = new Player(true, true);
+        Player player2 = new Player(false, true);
+        player1.setColor(false);
+        player2.setColor(true);
+        assertTrue(player2.isColor());
+        assertFalse(player1.isColor());
     }
 
     /**
@@ -64,10 +63,10 @@ public class PlayerTest {
      */
     @Test
     public void testIsHuman() {
-        Player Player1 = new Player(true, true );
-        Player Player2 = new Player(false, false );
-        assertTrue(Player1.isHuman());
-        assertFalse(Player2.isHuman());
+        Player player1 = new Player(true, true);
+        Player player2 = new Player(false, false);
+        assertTrue(player1.isHuman());
+        assertFalse(player2.isHuman());
     }
 
     /**
@@ -75,11 +74,10 @@ public class PlayerTest {
      */
     @Test
     public void testSetHuman() {
-        Player Player2 = new Player(false, false );
-        assertFalse(Player2.isHuman());
-        Player2.setHuman(true);
-        assertTrue(Player2.isHuman());
-
+        Player player2 = new Player(false, false);
+        assertFalse(player2.isHuman());
+        player2.setHuman(true);
+        assertTrue(player2.isHuman());
     }
 
     @Test

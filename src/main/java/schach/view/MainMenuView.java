@@ -1,11 +1,11 @@
 package schach.view;
 
-import schach.Util;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
+import schach.Util;
 import schach.game.Game;
 
 /**
@@ -15,25 +15,21 @@ import schach.game.Game;
  * @author Gruppe 18
  *
  */
-public class MainMenuView extends VBox
-{
+public class MainMenuView extends VBox {
 
-    private final Button newGame = new Button( "  "+ Game.languagePack.getString( "newGame" ) );
-    private final Button loadGame = new Button( "  "+ Game.languagePack.getString( "load" ) );
-    private final Button settings = new Button( "  "+ Game.languagePack.getString( "settings" ) );
+    private final Button newGame = new Button("  " + Game.languagePack.getString("newGame"));
+    private final Button loadGame = new Button("  " + Game.languagePack.getString("load"));
+    private final Button settings = new Button("  " + Game.languagePack.getString("settings"));
 
     /**
      * Constructor for the main menu view.
      */
-    public MainMenuView()
-    {
-        setAlignment( Pos.CENTER );
-        setSpacing( 10 );
-        Label lblTitle = new Label( Game.languagePack.getString( "chess" ) );
+    public MainMenuView() {
+        setAlignment(Pos.CENTER);
+        setSpacing(10);
+        Label lblTitle = new Label(Game.languagePack.getString("chess"));
 
-        lblTitle.setStyle(
-                "-fx-font-size: 70px;"
-        );
+        lblTitle.setStyle("-fx-font-size: 70px;");
 
         Label lblSpace = new Label("");
 
@@ -52,7 +48,7 @@ public class MainMenuView extends VBox
         imgNew.setFitHeight(20);
         newGame.setGraphic(imgNew);
 
-        getChildren().addAll( lblTitle,lblSpace, newGame, loadGame, settings );
+        getChildren().addAll(lblTitle, lblSpace, newGame, loadGame, settings);
     }
 
     /**

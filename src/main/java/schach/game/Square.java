@@ -1,10 +1,9 @@
 package schach.game;
 
-import schach.pieces.Pawn;
-import schach.pieces.King;
-import schach.pieces.Piece;
-
 import java.util.List;
+import schach.pieces.King;
+import schach.pieces.Pawn;
+import schach.pieces.Piece;
 
 /**
  * The class for a square which holds information about the position, piece and state of threat.
@@ -15,8 +14,7 @@ import java.util.List;
  *
  */
 @SuppressWarnings("PMD.DataClass")
-public class Square
-{
+public class Square {
 
     private final int x;
     private final int y;
@@ -30,8 +28,7 @@ public class Square
      * @param x the x position of the square
      * @param y the y position of the square
      */
-    public Square( int x, int y )
-    {
+    public Square(int x, int y) {
         this.x = x;
         this.y = y;
     }
@@ -43,8 +40,7 @@ public class Square
      * @param y the y position of the square
      * @param color the color of the square
      */
-    public Square( int x, int y, boolean color )
-    {
+    public Square(int x, int y, boolean color) {
         this.x = x;
         this.y = y;
         this.color = color;
@@ -57,8 +53,7 @@ public class Square
      * @param y the y position of the square
      * @param piece the piece of the square
      */
-    public Square( int x, int y, Piece piece )
-    {
+    public Square(int x, int y, Piece piece) {
         this.x = x;
         this.y = y;
         this.empty = false;
@@ -70,12 +65,11 @@ public class Square
      *
      * @param square the square which is copied
      */
-    public Square( Square square )
-    {
+    public Square(Square square) {
         this.x = square.x;
         this.y = square.y;
         this.empty = square.empty;
-        this.piece = square.empty ? null : square.piece.createCopy( this, square.piece.isColor() );
+        this.piece = square.empty ? null : square.piece.createCopy(this, square.piece.isColor());
         this.color = square.color;
     }
 
@@ -87,8 +81,7 @@ public class Square
      * @param useIsCheck true if tested moves shall be checked for check after it's execution
      * @return true if piece is threatened
      */
-    public boolean isThreatened( Square[][] squares, boolean colorOfThreat, boolean useIsCheck )
-    {
+    public boolean isThreatened(Square[][] squares, boolean colorOfThreat, boolean useIsCheck) {
         for (Square[] file : squares) {
             for (Square source : file) {
                 Piece piece = source.getPiece();
@@ -138,8 +131,7 @@ public class Square
     /**
      * Removes a piece from the board.
      */
-    public void removePiece()
-    {
+    public void removePiece() {
         empty = true;
         piece = null;
     }
@@ -149,8 +141,7 @@ public class Square
      *
      * @return the x position
      */
-    public int getX()
-    {
+    public int getX() {
         return x;
     }
 
@@ -159,8 +150,7 @@ public class Square
      *
      * @return the y position
      */
-    public int getY()
-    {
+    public int getY() {
         return y;
     }
 
@@ -169,8 +159,7 @@ public class Square
      *
      * @return empty if square is empty
      */
-    public boolean isEmpty()
-    {
+    public boolean isEmpty() {
         return empty;
     }
 
@@ -179,8 +168,7 @@ public class Square
      *
      * @param empty true if square is empty
      */
-    public void setEmpty( boolean empty )
-    {
+    public void setEmpty(boolean empty) {
         this.empty = empty;
     }
 
@@ -189,8 +177,7 @@ public class Square
      *
      * @return piece
      */
-    public Piece getPiece()
-    {
+    public Piece getPiece() {
         return piece;
     }
 
@@ -199,8 +186,7 @@ public class Square
      *
      * @param piece Access to piece.
      */
-    public void setPiece( Piece piece )
-    {
+    public void setPiece(Piece piece) {
         this.empty = false;
         this.piece = piece;
     }
@@ -210,8 +196,7 @@ public class Square
      *
      * @return true if square is white
      */
-    public boolean isColor()
-    {
+    public boolean isColor() {
         return color;
     }
 
@@ -220,8 +205,7 @@ public class Square
      *
      * @param color set true for color white
      */
-    public void setColor( boolean color )
-    {
+    public void setColor(boolean color) {
         this.color = color;
     }
 }

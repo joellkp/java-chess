@@ -1,16 +1,14 @@
 package schach.pieces;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import schach.game.Board;
 import schach.game.Game;
 import schach.game.Move;
 
-import static org.junit.jupiter.api.Assertions.*;
-
-/**
- * Test class for queen class
- */
 public class QueenTest {
 
     /**

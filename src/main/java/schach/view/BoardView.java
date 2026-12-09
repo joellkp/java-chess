@@ -3,6 +3,7 @@ package schach.view;
 import javafx.collections.FXCollections;
 import javafx.event.EventHandler;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
@@ -10,19 +11,17 @@ import javafx.scene.effect.DropShadow;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
-import javafx.scene.paint.Color;
-import javafx.scene.control.Button;
 import javafx.scene.layout.GridPane;
+import javafx.scene.paint.Color;
 import schach.Util;
 import schach.controller.BoardController;
-
 import schach.game.Board;
 import schach.game.ChessClock;
-import schach.game.Match;
 import schach.game.Game;
+import schach.game.Match;
 import schach.game.Move;
-import schach.game.Square;
 import schach.game.Player;
+import schach.game.Square;
 import schach.pieces.Piece;
 
 /**
@@ -33,27 +32,25 @@ import schach.pieces.Piece;
  *
  */
 @SuppressWarnings("PMD.AvoidDuplicateLiterals")
-public class BoardView extends AnchorPane
-{
+public class BoardView extends AnchorPane {
 
-    private final Button settings = new Button("  "+ Game.languagePack.getString( "settings" ) );
-    private final Button exitGame = new Button( "  "+ Game.languagePack.getString( "mainMenu" ) );
+    private final Button settings = new Button("  " + Game.languagePack.getString("settings"));
+    private final Button exitGame = new Button("  " + Game.languagePack.getString("mainMenu"));
     private final Button undo = new Button();
     private final Button redo = new Button();
     private final Button pauseClock = new Button();
-    private final Button save = new Button("  "+ Game.languagePack.getString( "save" ) );
+    private final Button save = new Button("  " + Game.languagePack.getString("save"));
     private final Label[] fileLabels = new Label[8];
     private final Label[] rankLabels = new Label[8];
     private GridPane squaresPane = new GridPane();
     private final Label statusLabel = new Label();
-    private final ListView<Move> history = new ListView<>( FXCollections.observableArrayList() );
-    private final ListView<Piece> beaten = new ListView<>( FXCollections.observableArrayList() );
+    private final ListView<Move> history = new ListView<>(FXCollections.observableArrayList());
+    private final ListView<Piece> beaten = new ListView<>(FXCollections.observableArrayList());
 
     /**
      * Constructor for the board view.
      */
-    public BoardView()
-    {
+    public BoardView() {
         addButtons();
         addLists();
         addLabels();
@@ -65,137 +62,118 @@ public class BoardView extends AnchorPane
     /**
      * Creates the buttons of the view.
      */
-    public void addButtons()
-    {
+    public void addButtons() {
 
         ImageView imgSettings = new ImageView(Util.imageUrl("settings.png"));
         imgSettings.setFitWidth(20);
         imgSettings.setFitHeight(20);
         settings.setGraphic(imgSettings);
 
-        Util.setLayout( settings, 180, 48 );
-        Util.setTranslate( settings, 160, 760 );
-        settings.setPrefWidth( 250 );
-        settings.setMinWidth( 250 );
+        Util.setLayout(settings, 180, 48);
+        Util.setTranslate(settings, 160, 760);
+        settings.setPrefWidth(250);
+        settings.setMinWidth(250);
 
         ImageView imgHome = new ImageView(Util.imageUrl("home.png"));
         imgHome.setFitWidth(20);
         imgHome.setFitHeight(20);
         exitGame.setGraphic(imgHome);
 
-        Util.setLayout( exitGame, 180, 48 );
-        Util.setTranslate( exitGame, 470, 760 );
-        exitGame.setPrefWidth( 250 );
-        exitGame.setMinWidth( 250 );
+        Util.setLayout(exitGame, 180, 48);
+        Util.setTranslate(exitGame, 470, 760);
+        exitGame.setPrefWidth(250);
+        exitGame.setMinWidth(250);
 
         ImageView imgUndo = new ImageView(Util.imageUrl("left.png"));
         imgUndo.setFitWidth(20);
         imgUndo.setFitHeight(20);
         undo.setGraphic(imgUndo);
 
-        Util.setLayout( undo, 922, 48  );
-        Util.setTranslate( undo, 210, 340 );
-        undo.setMaxWidth( 100 );
+        Util.setLayout(undo, 922, 48);
+        Util.setTranslate(undo, 210, 340);
+        undo.setMaxWidth(100);
 
         ImageView imgRedo = new ImageView(Util.imageUrl("right.png"));
         imgRedo.setFitWidth(20);
         imgRedo.setFitHeight(20);
         redo.setGraphic(imgRedo);
 
-        Util.setLayout( redo, 922, 48 );
-        Util.setTranslate( redo, 340, 340 );
-        redo.setMaxWidth( 100 );
+        Util.setLayout(redo, 922, 48);
+        Util.setTranslate(redo, 340, 340);
+        redo.setMaxWidth(100);
 
         ImageView imgSave = new ImageView(Util.imageUrl("save.png"));
         imgSave.setFitWidth(17);
         imgSave.setFitHeight(20);
         save.setGraphic(imgSave);
 
-        Util.setLayout( save, 922, 460 );
-        Util.setTranslate( save, 200, 340 );
-        save.setMinWidth( 250 );
+        Util.setLayout(save, 922, 460);
+        Util.setTranslate(save, 200, 340);
+        save.setMinWidth(250);
 
-        getChildren().addAll( settings, exitGame, undo, redo, save );
+        getChildren().addAll(settings, exitGame, undo, redo, save);
     }
 
     /**
      * Creates the lists history and beaten of the view.
      */
-    public void addLists()
-    {
+    public void addLists() {
         String backGroundColor = "-fx-background-color:";
-        Util.setLayout( history, 922, 48 );
-        Util.setTranslate( history, 200, 30 );
-        history.setPrefHeight( 300 );
+        Util.setLayout(history, 922, 48);
+        Util.setTranslate(history, 200, 30);
+        history.setPrefHeight(300);
 
-        history.setOnMouseClicked( BoardController::historyEventHandler);
-        history.setCellFactory( stringListView -> new ListCell<Move>()
-        {
+        history.setOnMouseClicked(BoardController::historyEventHandler);
+        history.setCellFactory(stringListView -> new ListCell<Move>() {
             @Override
-            protected void updateItem( Move move, boolean empty )
-            {
-                super.updateItem( move, empty );
-                if ( !empty )
-                {
-                    setText( Util.moveToInput( move ) );
-                    if ( Game.currentMatch.getRedoableMoves().contains( move ) )
-                    {
-                        setStyle( backGroundColor + "#c1bbb9;" );
-                        setDisable( false );
+            protected void updateItem(Move move, boolean empty) {
+                super.updateItem(move, empty);
+                if (!empty) {
+                    setText(Util.moveToInput(move));
+                    if (Game.currentMatch.getRedoableMoves().contains(move)) {
+                        setStyle(backGroundColor + "#c1bbb9;");
+                        setDisable(false);
+                    } else if (Game.currentMatch.getHistory().contains(move)) {
+                        setStyle(backGroundColor + (move.isPlayerColor() ? "#5F91F0;" : "#85A9EF"));
+                        setDisable(!Game.currentMatch.getTurn().isHuman());
                     }
-                    else if ( Game.currentMatch.getHistory().contains( move ))
-                    {
-                        setStyle( backGroundColor + ( move.isPlayerColor() ? "#5F91F0;" : "#85A9EF") );
-                        setDisable( !Game.currentMatch.getTurn().isHuman() );
-                    }
-                }
-                else
-                {
-                    setText( null );
-                    setStyle( backGroundColor + "transparent;" );
+                } else {
+                    setText(null);
+                    setStyle(backGroundColor + "transparent;");
                 }
             }
-        } );
+        });
 
-        beaten.setStyle(
-                "-fx-border-width: 5;" +
-                "-fx-border-color: black"
-        );
+        beaten.setStyle("-fx-border-width: 5;" + "-fx-border-color: black");
 
-        history.setStyle(
-                "-fx-border-width: 5;" +
-                        "-fx-border-color: black"
-        );
+        history.setStyle("-fx-border-width: 5;" + "-fx-border-color: black");
 
-        Util.setLayout( beaten, 922, 460 );
-        Util.setTranslate( beaten, 200, 20 );
-        beaten.setPrefHeight( 300 );
+        Util.setLayout(beaten, 922, 460);
+        Util.setTranslate(beaten, 200, 20);
+        beaten.setPrefHeight(300);
 
-        beaten.setCellFactory( stringListView -> new ListCell<Piece>()
-        {
+        beaten.setCellFactory(stringListView -> new ListCell<Piece>() {
             @Override
-            protected void updateItem( Piece piece, boolean empty )
-            {
-                super.updateItem( piece, empty );
+            protected void updateItem(Piece piece, boolean empty) {
+                super.updateItem(piece, empty);
 
-                setText( empty ? null : piece.getClass().getSimpleName() );
-                if ( !empty ) { setStyle( backGroundColor + ( piece.isColor() ? "#5F91F0;" : "#85A9EF")); }
-                else
-                {
-                    setText( null );
-                    setStyle( backGroundColor + "transparent;" );
+                setText(empty ? null : piece.getClass().getSimpleName());
+                if (!empty) {
+                    setStyle(backGroundColor + (piece.isColor() ? "#5F91F0;" : "#85A9EF"));
+                } else {
+                    setText(null);
+                    setStyle(backGroundColor + "transparent;");
                 }
             }
-        } );
+        });
 
-        getChildren().addAll( history, beaten );
+        getChildren().addAll(history, beaten);
     }
 
     /**
      * Creates the labels of the view.
      */
-    public void addLabels()
-    {
+    public void addLabels() {
         for (int i = 0; i < 8; i++) {
             rankLabels[i] = new Label();
             fileLabels[i] = new Label();
@@ -204,19 +182,19 @@ public class BoardView extends AnchorPane
             getChildren().addAll(rankLabels[i], fileLabels[i]);
         }
 
-        Label beatenLabel = new Label( Game.languagePack.getString( "beaten" ) );
-        Util.setLayout(beatenLabel, 922, 450 );
-        beatenLabel.setTranslateX( 200 );
+        Label beatenLabel = new Label(Game.languagePack.getString("beaten"));
+        Util.setLayout(beatenLabel, 922, 450);
+        beatenLabel.setTranslateX(200);
 
-        Label historyLabel = new Label( Game.languagePack.getString( "history" ) );
-        Util.setLayout(historyLabel, 922, 48 );
-        historyLabel.setTranslateX( 200 );
+        Label historyLabel = new Label(Game.languagePack.getString("history"));
+        Util.setLayout(historyLabel, 922, 48);
+        historyLabel.setTranslateX(200);
 
-        Util.setLayout( statusLabel, 380, 40 );
+        Util.setLayout(statusLabel, 380, 40);
         statusLabel.translateXProperty().bind(squaresPane.translateXProperty());
-        statusLabel.visibleProperty().setValue( false );
+        statusLabel.visibleProperty().setValue(false);
 
-        getChildren().addAll( beatenLabel, historyLabel, statusLabel );
+        getChildren().addAll(beatenLabel, historyLabel, statusLabel);
     }
 
     /**
@@ -224,20 +202,15 @@ public class BoardView extends AnchorPane
      *
      * @return button gridpane
      */
-    public GridPane drawBoard()
-    {
-        boolean blackAtBottom = Game.settingRotateBoard && Game.currentMatch.getTurn().isColor();
-        if ( Game.settingRotateBoard )
-        {
-            if ( Game.useClocks )
-            {
-                if ( Game.currentMatch.getTurn() == Game.currentMatch.getPlayerOne() )
-                {
+    public GridPane drawBoard() {
+        boolean blackAtBottom =
+                Game.settingRotateBoard && Game.currentMatch.getTurn().isColor();
+        if (Game.settingRotateBoard) {
+            if (Game.useClocks) {
+                if (Game.currentMatch.getTurn() == Game.currentMatch.getPlayerOne()) {
                     Game.currentMatch.getPlayerOne().getChessClock().getLabel().setLayoutY(720);
                     Game.currentMatch.getPlayerTwo().getChessClock().getLabel().setLayoutY(115);
-                }
-                else
-                {
+                } else {
                     Game.currentMatch.getPlayerOne().getChessClock().getLabel().setLayoutY(115);
                     Game.currentMatch.getPlayerTwo().getChessClock().getLabel().setLayoutY(720);
                 }
@@ -245,18 +218,15 @@ public class BoardView extends AnchorPane
         }
 
         GridPane grid = new GridPane();
-        grid.setStyle(
-                "-fx-border-color: black;" +
-                        "-fx-border-width: 5;"
-        );
+        grid.setStyle("-fx-border-color: black;" + "-fx-border-width: 5;");
 
-        grid.setMaxSize( 650, 650 );
-        grid.setMinSize( 650, 650 );
-        grid.setLayoutX( 300 );
-        grid.setLayoutY( 110 );
+        grid.setMaxSize(650, 650);
+        grid.setMinSize(650, 650);
+        grid.setLayoutX(300);
+        grid.setLayoutY(110);
         grid.setPrefSize(650, 650);
-        grid.setPrefHeight( 820 );
-        grid.setPrefWidth( 300 );
+        grid.setPrefHeight(820);
+        grid.setPrefWidth(300);
 
         for (int index = 0; index < 8; index++) {
             fileLabels[index].setText(String.valueOf(Util.numToChar(blackAtBottom ? 7 - index : index)));
@@ -276,48 +246,40 @@ public class BoardView extends AnchorPane
     /**
      * Redraws the board and replaces the node of the gridPane.
      */
-    public void redrawBoard() throws NullPointerException
-    {
+    public void redrawBoard() throws NullPointerException {
         GridPane newGrid = drawBoard();
-        getChildren().set( getChildren().indexOf( squaresPane ), newGrid );
+        getChildren().set(getChildren().indexOf(squaresPane), newGrid);
         squaresPane = newGrid;
 
-        if ( BoardController.selectedSquare != null && Game.settingHighlightSquares )
-            drawHighLights( BoardController.selectedSquare );
+        if (BoardController.selectedSquare != null && Game.settingHighlightSquares)
+            drawHighLights(BoardController.selectedSquare);
     }
 
     /**
      * Draws the chessclocks for both players and adds them to the board view.
      */
-    public void drawChessClocks()
-    {
-        Label clockOne = createClock( Game.currentMatch.getPlayerOne() );
-        Label clockTwo = createClock( Game.currentMatch.getPlayerTwo() );
-        Util.setLayout( clockOne, 145, 115 );
-        Util.setLayout( clockTwo, 145, 720);
+    public void drawChessClocks() {
+        Label clockOne = createClock(Game.currentMatch.getPlayerOne());
+        Label clockTwo = createClock(Game.currentMatch.getPlayerTwo());
+        Util.setLayout(clockOne, 145, 115);
+        Util.setLayout(clockTwo, 145, 720);
 
-        Util.setLayout( pauseClock, 145, 400  );
-        pauseClock.setMaxWidth( 50 );
-        pauseClock.setMaxHeight( 20 );
+        Util.setLayout(pauseClock, 145, 400);
+        pauseClock.setMaxWidth(50);
+        pauseClock.setMaxHeight(20);
         ImageView imgPause = new ImageView(Util.imageUrl("pause.png"));
         imgPause.setFitWidth(20);
         imgPause.setFitHeight(20);
         pauseClock.setGraphic(imgPause);
 
-        clockOne.setStyle(
-                "-fx-border-color: black;" +
-                "-fx-padding: 5;" +
-                "-fx-border-width: 2;"+
-                "-fx-background-color: white;"
-        );
-        clockTwo.setStyle(
-                "-fx-border-color: black;"+
-                "-fx-padding: 5;" +
-                "-fx-border-width: 2;"+
-                "-fx-background-color: white;"
-        );
+        clockOne.setStyle("-fx-border-color: black;" + "-fx-padding: 5;"
+                + "-fx-border-width: 2;"
+                + "-fx-background-color: white;");
+        clockTwo.setStyle("-fx-border-color: black;" + "-fx-padding: 5;"
+                + "-fx-border-width: 2;"
+                + "-fx-background-color: white;");
 
-        getChildren().addAll( clockOne, clockTwo, pauseClock );
+        getChildren().addAll(clockOne, clockTwo, pauseClock);
     }
 
     /**
@@ -325,24 +287,20 @@ public class BoardView extends AnchorPane
      *
      * @param square The selected square the piece is standing on
      */
-    public void drawHighLights( Square square )
-    {
+    public void drawHighLights(Square square) {
         DropShadow shadow = new DropShadow();
-        shadow.setColor( Color.RED );
+        shadow.setColor(Color.RED);
 
-        for ( Square sq : square.getPiece().getMovableFields(Board.SQUARES) )
-        {
-            for ( Node nd : squaresPane.getChildren() )
-            {
-                Button btn = ( Button ) nd;
-                if ( btn.getId().equals(sq.getX() + " " + sq.getY()) )
-                {
-                    if ( sq.isEmpty() )
-                    {
-                        btn.setText( "X" );
-                        btn.setTextFill( Color.RED );
+        for (Square sq : square.getPiece().getMovableFields(Board.SQUARES)) {
+            for (Node nd : squaresPane.getChildren()) {
+                Button btn = (Button) nd;
+                if (btn.getId().equals(sq.getX() + " " + sq.getY())) {
+                    if (sq.isEmpty()) {
+                        btn.setText("X");
+                        btn.setTextFill(Color.RED);
+                    } else {
+                        btn.getGraphic().setEffect(shadow);
                     }
-                    else { btn.getGraphic().setEffect( shadow ); }
                 }
             }
         }
@@ -353,12 +311,10 @@ public class BoardView extends AnchorPane
      *
      * @param move the executed move
      */
-    public void update( Move move )
-    {
-        history.getItems().add( move );
+    public void update(Move move) {
+        history.getItems().add(move);
 
-        if ( move.getToBeBeatenPiece() != null )
-            beaten.getItems().add( move.getToBeBeatenPiece() );
+        if (move.getToBeBeatenPiece() != null) beaten.getItems().add(move.getToBeBeatenPiece());
 
         Game.currentMatch.determineGameStatus();
         handleStatus(Game.currentMatch.getStatus(), !Game.currentMatch.getTurn().isColor());
@@ -371,8 +327,7 @@ public class BoardView extends AnchorPane
      *
      * @param status the status to be handled
      */
-    public void handleStatus(int status, boolean colorToMove)
-    {
+    public void handleStatus(int status, boolean colorToMove) {
         boolean expired = Game.currentMatch.getTimedOutPlayer() != null;
         statusLabel.setText(expired ? Game.currentMatch.timeoutMessage() : Util.statusMessage(status, colorToMove));
         statusLabel.setVisible(expired || status != 0 && (status != 1 || Game.settingShowCheck));
@@ -385,12 +340,10 @@ public class BoardView extends AnchorPane
      * @param square the board square
      * @return the created button
      */
-    public Button createButton( Square square )
-    {
+    public Button createButton(Square square) {
         Button button = new Button();
 
-        if ( !square.isEmpty() )
-        {
+        if (!square.isEmpty()) {
             ImageView img = new ImageView(Util.getImage(square.getPiece()));
             img.setFitWidth(60);
             img.setFitHeight(60);
@@ -398,50 +351,43 @@ public class BoardView extends AnchorPane
             DropShadow shadow = new DropShadow();
             shadow.setColor(Color.YELLOW);
 
-            if ( BoardController.selectedSquare != null && BoardController.selectedSquare.equals(square) )
+            if (BoardController.selectedSquare != null && BoardController.selectedSquare.equals(square))
                 img.setEffect(shadow);
 
-            button.addEventHandler( MouseEvent.MOUSE_CLICKED,
-                    new EventHandler<MouseEvent>()
-                    {
-                @Override public void handle( MouseEvent e )
-                {
+            button.addEventHandler(MouseEvent.MOUSE_CLICKED, new EventHandler<MouseEvent>() {
+                @Override
+                public void handle(MouseEvent e) {
                     img.setEffect(shadow);
                 }
-            } );
+            });
         }
 
-        button.addEventHandler( MouseEvent.MOUSE_ENTERED,
-                new EventHandler<MouseEvent>()
-                {
-                    @Override public void handle( MouseEvent e )
-                    {
-                        DropShadow shadow = new DropShadow();
-                        button.setEffect( shadow );
-                        button.setStyle( "-fx-background-color:" + ( square.isColor() ? "#5F91F0;" : "#85A9EF" ) );
-                    }
-                } );
-        //Removing the shadow when the mouse cursor is off
-        button.addEventHandler( MouseEvent.MOUSE_EXITED,
-                new EventHandler<MouseEvent>()
-                {
-                    @Override public void handle( MouseEvent e )
-                    {
-                        button.setEffect( null );
-                        button.setStyle( "-fx-opacity: 1;" + "-fx-background-radius: 0;" + "-fx-background-color: "
-                                + ( square.isColor() ? "#484848;" : "white;" )) ;
-                    }
-                });
+        button.addEventHandler(MouseEvent.MOUSE_ENTERED, new EventHandler<MouseEvent>() {
+            @Override
+            public void handle(MouseEvent e) {
+                DropShadow shadow = new DropShadow();
+                button.setEffect(shadow);
+                button.setStyle("-fx-background-color:" + (square.isColor() ? "#5F91F0;" : "#85A9EF"));
+            }
+        });
+        // Removing the shadow when the mouse cursor is off
+        button.addEventHandler(MouseEvent.MOUSE_EXITED, new EventHandler<MouseEvent>() {
+            @Override
+            public void handle(MouseEvent e) {
+                button.setEffect(null);
+                button.setStyle("-fx-opacity: 1;" + "-fx-background-radius: 0;" + "-fx-background-color: "
+                        + (square.isColor() ? "#484848;" : "white;"));
+            }
+        });
 
-        button.setMinSize( 80, 80 );
-        button.setPrefSize( 80, 80 );
-        button.setStyle( "-fx-opacity: 1;" + "-fx-background-radius: 0;" + "-fx-background-color: "
-                + ( square.isColor() ? "#484848;" : "white;" ) );
-        button.setId( square.getX() + " " + square.getY() );
-        button.setOnAction( BoardController::squareButton );
+        button.setMinSize(80, 80);
+        button.setPrefSize(80, 80);
+        button.setStyle("-fx-opacity: 1;" + "-fx-background-radius: 0;" + "-fx-background-color: "
+                + (square.isColor() ? "#484848;" : "white;"));
+        button.setId(square.getX() + " " + square.getY());
+        button.setOnAction(BoardController::squareButton);
 
-        if ( !Game.currentMatch.isActive() )
-            button.setDisable( true );
+        if (!Game.currentMatch.isActive()) button.setDisable(true);
 
         return button;
     }
@@ -452,12 +398,14 @@ public class BoardView extends AnchorPane
      * @param player the player of the chessclock
      * @return the adjusted chessclock
      */
-    public Label createClock( Player player )
-    {
+    public Label createClock(Player player) {
         ChessClock clock = player.getChessClock();
         Match match = Game.currentMatch;
         clock.endedProperty().addListener((observable, before, ended) -> {
-            if (ended && Game.currentMatch == match && getScene() != null && getScene().getRoot() == this) {
+            if (ended
+                    && Game.currentMatch == match
+                    && getScene() != null
+                    && getScene().getRoot() == this) {
                 handleStatus(match.getStatus(), match.getTurn().isColor());
                 redrawBoard();
             }
@@ -468,17 +416,17 @@ public class BoardView extends AnchorPane
     /**
      * Resets the history and beaten list.
      */
-    public void reset()
-    {
+    public void reset() {
         history.getItems().clear();
         beaten.getItems().clear();
-        statusLabel.visibleProperty().setValue( false );
-        if ( Game.useClocks && Game.currentMatch != null )
-        {
+        statusLabel.visibleProperty().setValue(false);
+        if (Game.useClocks && Game.currentMatch != null) {
             Game.currentMatch.getPlayerOne().getChessClock().stop();
             Game.currentMatch.getPlayerTwo().getChessClock().stop();
-            getChildren().remove(Game.currentMatch.getPlayerOne().getChessClock().getLabel());
-            getChildren().remove(Game.currentMatch.getPlayerTwo().getChessClock().getLabel());
+            getChildren()
+                    .remove(Game.currentMatch.getPlayerOne().getChessClock().getLabel());
+            getChildren()
+                    .remove(Game.currentMatch.getPlayerTwo().getChessClock().getLabel());
         }
     }
 
@@ -487,8 +435,7 @@ public class BoardView extends AnchorPane
      *
      * @return the settings button
      */
-    public Button getBtnSettings ()
-    {
+    public Button getBtnSettings() {
         return settings;
     }
 
@@ -497,8 +444,7 @@ public class BoardView extends AnchorPane
      *
      * @return the exit button
      */
-    public Button getBtnExitGame ()
-    {
+    public Button getBtnExitGame() {
         return exitGame;
     }
 
@@ -507,8 +453,7 @@ public class BoardView extends AnchorPane
      *
      * @return the undo button
      */
-    public Button getUndo ()
-    {
+    public Button getUndo() {
         return undo;
     }
 
@@ -517,8 +462,7 @@ public class BoardView extends AnchorPane
      *
      * @return the redo button
      */
-    public Button getRedo ()
-    {
+    public Button getRedo() {
         return redo;
     }
 
@@ -535,8 +479,7 @@ public class BoardView extends AnchorPane
      *
      * @return the button pane
      */
-    public GridPane getSquaresPane()
-    {
+    public GridPane getSquaresPane() {
         return squaresPane;
     }
 
@@ -545,8 +488,7 @@ public class BoardView extends AnchorPane
      *
      * @param squaresPane the new button pane
      */
-    public void setSquaresPane( GridPane squaresPane )
-    {
+    public void setSquaresPane(GridPane squaresPane) {
         this.squaresPane = squaresPane;
     }
 

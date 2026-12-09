@@ -1,15 +1,16 @@
 package schach;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import schach.game.Board;
 import schach.game.Game;
 import schach.game.Move;
 
-import static org.junit.jupiter.api.Assertions.*;
-
-/**
- * Test class for util class
- */
 public class UtilTest {
 
     /**
@@ -37,11 +38,11 @@ public class UtilTest {
      */
     @Test
     public void testNumToChar() {
-        assertEquals('a',Util.numToChar(0));
-        assertEquals('b',Util.numToChar(1));
-        assertNotEquals(5,Util.numToChar(2));
-        assertNotEquals('z',Util.numToChar(3));
-        assertEquals(0,Util.numToChar(9));
+        assertEquals('a', Util.numToChar(0));
+        assertEquals('b', Util.numToChar(1));
+        assertNotEquals(5, Util.numToChar(2));
+        assertNotEquals('z', Util.numToChar(3));
+        assertEquals(0, Util.numToChar(9));
     }
 
     /**
@@ -73,10 +74,10 @@ public class UtilTest {
     @Test
     public void testMoveToInput() {
         Board.createBoard();
-        Move move = new Move(false,Board.SQUARES[2][2],Board.SQUARES[2][3]);
+        Move move = new Move(false, Board.SQUARES[2][2], Board.SQUARES[2][3]);
         assertEquals(Util.moveToInput(move), "c3-c4");
         assertNotEquals(Util.moveToInput(move), "c5-c8");
-        Move move2 = new Move(true,Board.SQUARES[6][6],Board.SQUARES[6][5]);
+        Move move2 = new Move(true, Board.SQUARES[6][6], Board.SQUARES[6][5]);
         assertEquals(Util.moveToInput(move2), "g7-g6");
         assertNotEquals(Util.moveToInput(move2), "dahajjd");
     }

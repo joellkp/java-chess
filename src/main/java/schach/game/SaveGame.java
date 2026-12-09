@@ -1,7 +1,5 @@
 package schach.game;
 
-import schach.Util;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -16,14 +14,17 @@ import java.util.List;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import schach.Util;
 
 /** Reads and writes move histories in the text savegame format. Original authors: Gruppe 18, joell. */
 public class SaveGame {
     public static final Path DIRECTORY = Path.of("savegame");
     private static final Pattern PLAYERS = Pattern.compile(
             "players: playerOne\\[(true|false),(true|false)\\];playerTwo\\[(true|false),(true|false)\\]");
-    private static final Pattern MATCH = Pattern.compile("match: turn\\[([12])\\];status\\[([0-3])\\];clocks\\[([01])\\]");
-    private static final Pattern CLOCKS = Pattern.compile("clocks: \\[(\\d{2,3}):([0-5]\\d)\\];\\[(\\d{2,3}):([0-5]\\d)\\]");
+    private static final Pattern MATCH =
+            Pattern.compile("match: turn\\[([12])\\];status\\[([0-3])\\];clocks\\[([01])\\]");
+    private static final Pattern CLOCKS =
+            Pattern.compile("clocks: \\[(\\d{2,3}):([0-5]\\d)\\];\\[(\\d{2,3}):([0-5]\\d)\\]");
     private static final Pattern MOVE = Pattern.compile("[a-h][1-8]-[a-h][1-8][QRBK]?");
     private static final DateTimeFormatter FILE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
 
@@ -39,12 +40,13 @@ public class SaveGame {
         lines.add("date: " + LocalDate.now());
         Player one = match.getPlayerOne();
         Player two = match.getPlayerTwo();
-        lines.add("players: playerOne[" + one.isColor() + "," + one.isHuman() + "];playerTwo["
-                + two.isColor() + "," + two.isHuman() + "]");
-        lines.add("match: turn[" + (match.getTurn() == one ? 1 : 2) + "];status[" + match.getStatus()
-                + "];clocks[" + (Game.useClocks ? 1 : 0) + "]");
+        lines.add("players: playerOne[" + one.isColor() + "," + one.isHuman() + "];playerTwo[" + two.isColor() + ","
+                + two.isHuman() + "]");
+        lines.add("match: turn[" + (match.getTurn() == one ? 1 : 2) + "];status[" + match.getStatus() + "];clocks["
+                + (Game.useClocks ? 1 : 0) + "]");
         if (Game.useClocks) {
-            lines.add("clocks: [" + one.getChessClock().getTimeString() + "];[" + two.getChessClock().getTimeString() + "]");
+            lines.add("clocks: [" + one.getChessClock().getTimeString() + "];["
+                    + two.getChessClock().getTimeString() + "]");
         }
         lines.add("---");
         for (Move move : match.getHistory()) {
@@ -114,7 +116,8 @@ public class SaveGame {
         for (int i = firstMoveLine; i < lines.size(); i++) {
             String notation = lines.get(i);
             expect(MOVE, notation);
-            Move move = Util.stringToMove(notation, Board.SQUARES, match.getTurn().isColor());
+            Move move =
+                    Util.stringToMove(notation, Board.SQUARES, match.getTurn().isColor());
             boolean hasPromotionSuffix = notation.length() == 6;
             if (!match.moveHandler(move, false) || (hasPromotionSuffix && move.getType() != Move.PROMOTION)) {
                 throw new IOException("Illegal move on line " + (i + 1));

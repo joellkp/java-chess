@@ -1,26 +1,37 @@
 package schach.game;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import schach.pieces.*;
-
-import static org.junit.jupiter.api.Assertions.*;
+import schach.pieces.Bishop;
+import schach.pieces.Knight;
+import schach.pieces.Pawn;
+import schach.pieces.Piece;
+import schach.pieces.Queen;
+import schach.pieces.Rook;
 
 /** Reference counts of legal move sequences ("perft"). Each capture and promotion is undone. */
 public class PerftTest {
-    @AfterEach public void reset() { Game.reset(); }
+    @AfterEach
+    public void reset() {
+        Game.reset();
+    }
 
-    @Test public void initialPositionThroughFourPlies() {
+    @Test
+    public void initialPositionThroughFourPlies() {
         Match match = new Match(new Player(false, true), new Player(true, true));
         assertCounts(match, 20, 400, 8902, 197281);
     }
 
-    @Test public void kiwipeteRetainsCastlingAndPromotionBranches() {
-        assertCounts(position("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R"),
-                48, 2039, 97862);
+    @Test
+    public void kiwipeteRetainsCastlingAndPromotionBranches() {
+        assertCounts(position("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R"), 48, 2039, 97862);
     }
 
-    @Test public void rookAndPawnEndgame() {
+    @Test
+    public void rookAndPawnEndgame() {
         assertCounts(position("8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8"), 14, 191, 2812);
     }
 
@@ -69,13 +80,26 @@ public class PerftTest {
                 boolean black = Character.isLowerCase(symbol);
                 Piece piece;
                 switch (Character.toLowerCase(symbol)) {
-                    case 'k': piece = black ? Board.BLACK_KING : Board.WHITE_KING; break;
-                    case 'q': piece = new Queen(square, black); break;
-                    case 'r': piece = new Rook(square, black); break;
-                    case 'b': piece = new Bishop(square, black); break;
-                    case 'n': piece = new Knight(square, black); break;
-                    case 'p': piece = new Pawn(square, black); break;
-                    default: throw new IllegalArgumentException(row);
+                    case 'k':
+                        piece = black ? Board.BLACK_KING : Board.WHITE_KING;
+                        break;
+                    case 'q':
+                        piece = new Queen(square, black);
+                        break;
+                    case 'r':
+                        piece = new Rook(square, black);
+                        break;
+                    case 'b':
+                        piece = new Bishop(square, black);
+                        break;
+                    case 'n':
+                        piece = new Knight(square, black);
+                        break;
+                    case 'p':
+                        piece = new Pawn(square, black);
+                        break;
+                    default:
+                        throw new IllegalArgumentException(row);
                 }
                 square.setPiece(piece);
                 piece.setSquare(square);
